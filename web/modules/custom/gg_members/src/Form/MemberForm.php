@@ -110,7 +110,7 @@ class MemberForm extends FormBase {
     ];
     if (!$classOptions) {
       $form['subscription']['class_tid']['#description'] = $this->t('Δεν υπάρχουν ακόμα τάξεις. <a href=":url">Πρόσθεσε μία πρώτα</a>.', [
-        ':url' => \Drupal\Core\Url::fromRoute('entity.taxonomy_vocabulary.overview_form', ['taxonomy_vocabulary' => 'gg_members_class'])->toString(),
+        ':url' => \Drupal\Core\Url::fromRoute('gg_members.settings', [], ['fragment' => 'taxeis'])->toString(),
       ]);
     }
 

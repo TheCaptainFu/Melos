@@ -2192,3 +2192,114 @@ a.gg-members-month-nav__arrow:focus-visible {
     justify-content: flex-start;
   }
 }
+
+/* Settings → Τάξεις: drag to reorder; Drupal's "Show row weights" switch
+   isn't needed (and is in English). */
+.gg-members-settings .tabledrag-toggle-weight-wrapper {
+  display: none;
+}
+
+.gg-members-class-count {
+  color: #4b5563;
+  white-space: nowrap;
+}
+
+/* Settings → Τάξεις: a compact list, not stretched across a wide screen. */
+.gg-members-settings table.gg-members-class-table {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 0 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+.gg-members-settings .gg-members-class-table th {
+  padding: 10px 14px;
+  background: #f9fafb;
+  font-size: .8rem;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.gg-members-settings .gg-members-class-table td {
+  padding: 8px 14px;
+  border-top: 1px solid #f0f1f3;
+  vertical-align: middle;
+}
+
+.gg-members-settings .gg-members-class-table tr:hover td {
+  background: #fcfcfd;
+}
+
+.gg-members-settings .gg-members-class-table td:first-child {
+  width: 100%;
+}
+
+.gg-members-settings .gg-members-class-table td:first-child .form-item {
+  display: inline-block;
+  width: calc(100% - 40px);
+  margin: 0;
+}
+
+.gg-members-settings .gg-members-class-table td:first-child input.form-text {
+  width: 100%;
+  max-width: none;
+  min-height: 40px;
+  box-sizing: border-box;
+  border-radius: 8px;
+}
+
+.gg-members-settings .gg-members-class-table td:not(:first-child),
+.gg-members-settings .gg-members-class-table th:not(:first-child) {
+  white-space: nowrap;
+  text-align: center;
+}
+
+.gg-members-class-count {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+.gg-members-settings .gg-members-class-table .gg-members-legend {
+  margin: 0;
+  font-size: .82rem;
+  color: #9ca3af;
+}
+
+.gg-members-settings .js-form-item-new-class input.form-text {
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  border-radius: 8px;
+}
+
+.gg-members-settings .gg-members-class-table td:first-child .form-item {
+  min-width: 140px;
+}
+
+@media (max-width: 520px) {
+  .gg-members-settings .gg-members-class-table th,
+  .gg-members-settings .gg-members-class-table td {
+    padding: 8px;
+  }
+
+  .gg-members-class-count {
+    padding: 2px 7px;
+  }
+
+  .gg-members-settings .gg-members-class-table td:first-child .form-item {
+    min-width: 105px;
+  }
+
+  .gg-members-settings .gg-members-class-table th {
+    font-size: .72rem;
+  }
+}
