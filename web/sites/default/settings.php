@@ -898,7 +898,10 @@ if (getenv('IS_DDEV_PROJECT') == 'true' && file_exists(__DIR__ . '/settings.ddev
 #   include $app_root . '/' . $site_path . '/settings.local.php';
 # }
 
-if (file_exists($app_root . '/' . $site_path . '/settings.local.php')) {
+// Development settings (no caches, verbose errors, Twig debug) only on
+// local DDEV. settings.local.php is in git, so without this check every
+// server loaded it too.
+if (getenv('IS_DDEV_PROJECT') == 'true' && file_exists($app_root . '/' . $site_path . '/settings.local.php')) {
   include $app_root . '/' . $site_path . '/settings.local.php';
 }
 
