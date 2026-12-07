@@ -6,8 +6,8 @@
  * and a half of history up to today, so the dashboard and statistics pages
  * have something to show.
  *
- * WIPES every existing member, payment, fee change and member document
- * first. Demo/lab sites only, never a client site.
+ * WIPES every existing member, payment, fee change, member document,
+ * expense and attendance first. Demo/lab sites only, never a client site.
  *
  * Run from the project root:
  *   ddev drush php:script scripts/gg-members-demo.php
@@ -367,6 +367,74 @@ for ($month = $lastSeason->modify('-1 month'); $month <= $thisMonth; $month = $m
     $expenses->save(['expense_date' => $date->format('Y-m-d'), 'category' => $category, 'amount' => $amount, 'description' => $description]);
     $stats['expenses']++;
   }
+}
+
+// --- Grades (GUP/DAN) -------------------------------------------------------
+// Most members have one: children further from black belt the younger they
+// are, some adults already a Dan.
+
+if ($database->schema()->fieldExists('gg_members_member', 'grade')) {
+  $stats['grades'] = 0;
+  foreach ($database->query('SELECT id, birth_date FROM {gg_members_member}')->fetchAll() as $row) {
+    if (mt_rand(1, 100) > 85) {
+      continue;
+    }
+    $age = $row->birth_date ? (new \DateTimeImmutable($row->birth_date))->diff($today)->y : 12;
+    if ($age >= 16 && mt_rand(1, 100) <= 35) {
+      $grade = mt_rand(1, 3) . ' Dan';
+    }
+    else {
+      $gup = max(1, min(10, 12 - intdiv($age, 2) + mt_rand(-2, 2)));
+      $grade = $gup . ' Gup';
+    }
+    $database->update('gg_members_member')->fields(['grade' => $grade])->condition('id', $row->id)->execute();
+    $stats['grades']++;
+  }
+}
+
+// --- Attendance (Παρουσιολόγιο) -------------------------------------------
+// The last ten weeks: each class trains on its own days, each member comes
+// to most of them (some always, some now and then), scanned at the door.
+
+if ($database->schema()->tableExists('gg_members_attendance')) {
+  $database->delete('gg_members_attendance')->execute();
+  $freeMonths = \Drupal::config('gg_members.settings')->get('free_months') ?? [];
+  $schedules = [[1, 3], [2, 4], [1, 3, 5], [2, 4, 6]];
+  $now = \Drupal::time()->getRequestTime();
+  $start = $today->modify('-10 weeks');
+  $members = $database->query('SELECT id, class_tid, enrollment_date FROM {gg_members_member} WHERE status = 1')->fetchAll();
+  $insert = $database->insert('gg_members_attendance')->fields(['member_id', 'attended', 'created', 'class_tid', 'method', 'uid']);
+  $stats['attendance'] = 0;
+  foreach ($members as $member) {
+    $days = $schedules[(int) $member->class_tid % count($schedules)];
+    $rate = mt_rand(1, 100) <= 70 ? mt_rand(70, 95) : mt_rand(30, 60);
+    $from = $member->enrollment_date && $member->enrollment_date > $start->format('Y-m-d')
+      ? new \DateTimeImmutable($member->enrollment_date) : $start;
+    for ($day = $from; $day <= $today; $day = $day->modify('+1 day')) {
+      if (!in_array((int) $day->format('N'), $days, TRUE) || in_array((int) $day->format('n'), $freeMonths, TRUE) || mt_rand(1, 100) > $rate) {
+        continue;
+      }
+      $time = $day->getTimestamp() + mt_rand(17 * 3600, 20 * 3600);
+      if ($time > $now) {
+        continue;
+      }
+      $insert->values([
+        'member_id' => (int) $member->id,
+        'attended' => $day->format('Y-m-d'),
+        'created' => $time,
+        'class_tid' => (int) $member->class_tid ?: NULL,
+        'method' => mt_rand(1, 100) <= 92 ? 'qr' : 'manual',
+        'uid' => 0,
+      ]);
+      $stats['attendance']++;
+    }
+  }
+  $insert->execute();
+}
+
+// Every member gets their QR card (the attendance module, if it's on).
+if (\Drupal::hasService('gg_members_attendance.cards')) {
+  \Drupal::service('gg_members_attendance.cards')->ensureAll();
 }
 
 echo json_encode($stats, JSON_UNESCAPED_UNICODE), "\n";
