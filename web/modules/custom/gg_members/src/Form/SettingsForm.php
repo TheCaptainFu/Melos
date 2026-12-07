@@ -41,7 +41,10 @@ class SettingsForm extends ConfigFormBase {
     $form['#attributes']['lang'] = 'el';
     $form['#attached']['library'][] = 'gg_members/admin';
 
-    // 1. Months without a fee.
+    // 1. The classes: rename, reorder, add, remove (empty ones only).
+    $this->buildClasses($form);
+
+    // 2. Months without a fee.
     $form['general'] = self::section($this->t('Μήνες που δεν πληρώνουν'), $this->t('Τσεκάρετε τους μήνες που το τμήμα είναι κλειστό, π.χ. Ιούλιο και Αύγουστο. Αυτοί οι μήνες δεν χρεώνονται και δεν φαίνονται ως οφειλή, ούτε στους προηγούμενους χρόνους.'));
     $form['general']['free_months'] = [
       '#type' => 'checkboxes',
@@ -101,7 +104,140 @@ class SettingsForm extends ConfigFormBase {
     $form = parent::buildForm($form, $form_state);
     $form['actions']['#attributes']['class'][] = 'gg-members-settings-actions';
     $form['actions']['submit']['#value'] = $this->t('Αποθήκευση ρυθμίσεων');
+    // Removing a class that has members: say what happens, once.
+    $form['actions']['submit']['#attributes']['onclick'] = 'var n=0;document.querySelectorAll("input[data-members]:checked").forEach(function(c){n+=+c.getAttribute("data-members")});'
+      . 'return !n||confirm(' . json_encode((string) $this->t('Οι τάξεις που σβήνετε έχουν μέλη. Τα μέλη τους θα μείνουν χωρίς τάξη (δεν σβήνονται). Συνέχεια;')) . ');';
     return $form;
+  }
+
+  /**
+   * The club's classes, managed here instead of in Drupal's own taxonomy
+   * pages: one row per class (name, members, order, remove), and a field for
+   * a new one.
+   */
+  protected function buildClasses(array &$form): void {
+    $form['class_admin'] = self::section(
+      $this->t('Τάξεις'),
+      $this->t('Οι τάξεις του συλλόγου. Αλλάξτε ένα όνομα, σύρετε για να αλλάξει η σειρά, ή προσθέστε νέα. Αν σβήσετε τάξη με μέλη, τα μέλη μένουν χωρίς τάξη μέχρι να τους βάλετε νέα.')
+    ) + ['#weight' => -40];
+    $form['class_admin']['#attributes']['id'] = 'taxeis';
+
+    $counts = $this->memberManager->classMemberCounts();
+    $form['class_admin']['class_list'] = [
+      '#type' => 'table',
+      '#header' => [$this->t('Τάξη'), $this->t('Μέλη'), $this->t('Σειρά'), $this->t('Διαγραφή')],
+      '#empty' => $this->t('Δεν υπάρχουν ακόμα τάξεις — προσθέστε την πρώτη από κάτω.'),
+      '#tree' => TRUE,
+      '#attributes' => ['class' => ['gg-members-class-table']],
+      '#tabledrag' => [[
+        'action' => 'order',
+        'relationship' => 'sibling',
+        'group' => 'gg-members-class-weight',
+      ]],
+    ];
+    foreach ($this->memberManager->getClasses() as $tid => $term) {
+      $count = $counts[$tid] ?? 0;
+      $row = [
+        '#attributes' => ['class' => ['draggable']],
+        '#weight' => $term->getWeight(),
+        'name' => [
+          '#type' => 'textfield',
+          '#title' => $this->t('Όνομα τάξης'),
+          '#title_display' => 'invisible',
+          '#default_value' => $term->label(),
+          '#maxlength' => 255,
+          '#size' => 30,
+          '#required' => TRUE,
+        ],
+        'members' => [
+          '#markup' => '<span class="gg-members-class-count">' . $this->formatPlural($count, '1 μέλος', '@count μέλη') . '</span>',
+        ],
+        'weight' => [
+          '#type' => 'weight',
+          '#title' => $this->t('Σειρά'),
+          '#title_display' => 'invisible',
+          '#default_value' => $term->getWeight(),
+          '#delta' => 50,
+          '#attributes' => ['class' => ['gg-members-class-weight']],
+        ],
+      ];
+      // A class with members can go too: they're left without a class
+      // (asked to confirm on save).
+      $row['delete'] = [
+        '#type' => 'checkbox',
+        '#title' => $this->t('Διαγραφή'),
+        '#title_display' => 'invisible',
+        '#attributes' => ['data-members' => $count],
+      ];
+      $form['class_admin']['class_list'][$tid] = $row;
+    }
+
+    $form['class_admin']['new_class'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Νέα τάξη'),
+      '#placeholder' => $this->t('π.χ. Παίδων (8-11)'),
+      '#maxlength' => 255,
+      '#size' => 30,
+    ];
+  }
+
+  public function validateForm(array &$form, FormStateInterface $form_state) {
+    parent::validateForm($form, $form_state);
+    $names = [];
+    foreach ((array) $form_state->getValue('class_list') as $tid => $row) {
+      if (empty($row['delete'])) {
+        $names[mb_strtolower(trim((string) $row['name']))] = $tid;
+      }
+    }
+    if (count($names) < count(array_filter((array) $form_state->getValue('class_list'), fn($row) => empty($row['delete'])))) {
+      $form_state->setErrorByName('class_list', $this->t('Δύο τάξεις έχουν το ίδιο όνομα.'));
+    }
+    $new = trim((string) $form_state->getValue('new_class'));
+    if ($new !== '' && isset($names[mb_strtolower($new)])) {
+      $form_state->setErrorByName('new_class', $this->t('Υπάρχει ήδη τάξη «@name».', ['@name' => $new]));
+    }
+  }
+
+  /**
+   * Saves the classes: names, order, removals (if still empty), the new one.
+   */
+  protected function saveClasses(FormStateInterface $form_state): void {
+    $storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+    $deleted = [];
+    foreach ((array) $form_state->getValue('class_list') as $tid => $row) {
+      $term = $storage->load($tid);
+      if (!$term || $term->bundle() !== 'gg_members_class') {
+        continue;
+      }
+      if (!empty($row['delete'])) {
+        // Its members are left without a class (not deleted).
+        $this->memberManager->clearClass((int) $tid);
+        $term->delete();
+        $deleted[] = (int) $tid;
+        continue;
+      }
+      $name = trim((string) $row['name']);
+      $weight = (int) $row['weight'];
+      if ($name !== '' && ($name !== $term->label() || $weight !== (int) $term->getWeight())) {
+        $term->setName($name)->setWeight($weight)->save();
+      }
+    }
+    $new = trim((string) $form_state->getValue('new_class'));
+    if ($new !== '') {
+      $max = 0;
+      foreach ((array) $form_state->getValue('class_list') as $row) {
+        $max = max($max, (int) $row['weight']);
+      }
+      $storage->create(['vid' => 'gg_members_class', 'name' => $new, 'weight' => $max + 1])->save();
+    }
+    // A removed class's own months go with it.
+    if ($deleted) {
+      $config = $this->config('gg_members.settings');
+      $config->set('class_free_months', array_values(array_filter(
+        $config->get('class_free_months') ?? [],
+        fn($override) => !in_array((int) $override['tid'], $deleted, TRUE)
+      )))->save();
+    }
   }
 
   /**
@@ -120,6 +256,8 @@ class SettingsForm extends ConfigFormBase {
   }
 
   public function submitForm(array &$form, FormStateInterface $form_state) {
+    $this->saveClasses($form_state);
+
     $overrides = [];
     foreach ((array) $form_state->getValue('classes') as $tid => $values) {
       if (!empty($values['custom'])) {

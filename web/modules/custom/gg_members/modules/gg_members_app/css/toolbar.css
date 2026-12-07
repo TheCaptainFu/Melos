@@ -1,0 +1,7 @@
+/* «Μόνο πρόγραμμα»: the toolbar has only the user's name and «Μέλη», so
+   with the user's tray closed Drupal leaves the page with no room under
+   the black bar and the page title slides under it. Keep the page below
+   the toolbar, whatever is open. */
+body.toolbar-fixed {
+  padding-top: var(--drupal-displace-offset-top, 39px) !important;
+}

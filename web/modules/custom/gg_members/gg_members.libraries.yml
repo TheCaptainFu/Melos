@@ -7,7 +7,7 @@ remember_scroll:
     - core/once
 
 admin:
-  version: 1.0.78
+  version: 1.0.82
   css:
     theme:
       css/admin.css: {}

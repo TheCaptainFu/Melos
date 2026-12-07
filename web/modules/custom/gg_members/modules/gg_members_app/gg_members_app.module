@@ -188,11 +188,18 @@ function gg_members_app_preprocess_page_title(array &$variables) {
 /**
  * Implements hook_preprocess_HOOK() for breadcrumb.
  *
- * "Home" means nothing before logging in.
+ * "Home › Administration" means nothing in a program without a website.
  */
 function gg_members_app_preprocess_breadcrumb(array &$variables) {
-  if (\Drupal::currentUser()->isAnonymous()) {
-    $variables['breadcrumb'] = [];
+  $variables['breadcrumb'] = [];
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function gg_members_app_page_attachments(array &$attachments) {
+  if (\Drupal::currentUser()->hasPermission('access toolbar')) {
+    $attachments['#attached']['library'][] = 'gg_members_app/toolbar';
   }
 }
 

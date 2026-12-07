@@ -62,6 +62,25 @@ class MemberManager {
   }
 
   /**
+   * Leaves a class's members without a class (before the class is removed).
+   */
+  public function clearClass(int $tid): int {
+    return (int) $this->database->update('gg_members_member')
+      ->fields(['class_tid' => 0])
+      ->condition('class_tid', $tid)
+      ->execute();
+  }
+
+  /**
+   * How many members (active or not) each class has, by term ID.
+   */
+  public function classMemberCounts(): array {
+    return array_map('intval', $this->database->query(
+      'SELECT class_tid, COUNT(*) FROM {gg_members_member} WHERE class_tid IS NOT NULL GROUP BY class_tid'
+    )->fetchAllKeyed());
+  }
+
+  /**
    * Builds (but does not execute) a filtered, joined member listing query.
    *
    * Doesn't filter by "owes" — whether a member owes anything depends on

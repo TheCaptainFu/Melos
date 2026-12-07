@@ -2,3 +2,9 @@ login:
   css:
     theme:
       css/login.css: {}
+
+toolbar:
+  version: 1.0.0
+  css:
+    theme:
+      css/toolbar.css: {}
