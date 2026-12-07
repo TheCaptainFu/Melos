@@ -176,8 +176,9 @@ function gg_members_attendance_form_gg_members_member_form_alter(array &$form, F
   $form['gg_members_attendance_send'] = [
     '#type' => 'checkbox',
     '#title' => t('Να σταλεί το QR με email'),
-    '#description' => t('Το μέλος (ή ο κηδεμόνας) παίρνει στο email του τον κωδικό QR για την είσοδο στις προπονήσεις. Ξετσεκάρετε αν δεν θέλετε να σταλεί τώρα — μπορείτε να το στείλετε αργότερα από το προφίλ.'),
-    '#default_value' => TRUE,
+    '#description' => t('Τσεκάρετε για να πάρει το μέλος (ή ο κηδεμόνας) στο email του τον κωδικό QR για την είσοδο στις προπονήσεις. Μπορείτε να το στείλετε και αργότερα από το προφίλ.'),
+    // Off unless ticked: nothing goes out by surprise.
+    '#default_value' => FALSE,
     '#weight' => 99,
   ];
   $form['actions']['#weight'] = 100;
