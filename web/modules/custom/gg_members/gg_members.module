@@ -80,6 +80,7 @@ function gg_members_theme() {
         'add_url' => NULL,
         'stats' => [],
         'pager' => NULL,
+        'result_count' => 0,
       ],
     ],
     'gg_members_profile' => [

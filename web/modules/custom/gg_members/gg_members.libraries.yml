@@ -12,6 +12,19 @@ admin:
     theme:
       css/admin.css: {}
 
+ui:
+  version: 2.1.0
+  css:
+    theme:
+      css/ui.css: {}
+  dependencies:
+    - gg_members/admin
+
+tabs:
+  version: 1.0.1
+  js:
+    js/tabs.js: {}
+
 file_delete:
   version: 1.0.1
   js:

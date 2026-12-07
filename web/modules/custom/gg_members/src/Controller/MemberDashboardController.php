@@ -60,6 +60,8 @@ class MemberDashboardController extends ControllerBase {
       $allRows[] = [
         'id' => $record->id,
         'name' => $record->name,
+        'initials' => MemberManager::initials((string) $record->name),
+        'tone' => MemberManager::tone((string) $record->name),
         'class_name' => $record->class_name,
         'monthly_fee' => MemberManager::formatMoney($record->monthly_fee),
         'phone' => $guardianPhone ? $record->guardian_phone : $record->phone,
@@ -103,7 +105,8 @@ class MemberDashboardController extends ControllerBase {
       '#add_url' => MemberManager::withBack(Url::fromRoute('gg_members.member_add'), $back),
       '#stats' => $this->memberManager->rosterSummary($paidByMember, $feesByMember),
       '#pager' => ['#type' => 'pager'],
-      '#attached' => ['library' => ['gg_members/admin', 'gg_members/remember_scroll', 'gg_members/filter_autosubmit']],
+      '#result_count' => count($allRows),
+      '#attached' => ['library' => ['gg_members/admin', 'gg_members/ui', 'gg_members/remember_scroll', 'gg_members/filter_autosubmit']],
     ];
   }
 

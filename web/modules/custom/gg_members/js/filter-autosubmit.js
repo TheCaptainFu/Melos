@@ -9,7 +9,7 @@
 
   Drupal.behaviors.ggMembersFilterAutosubmit = {
     attach: function (context) {
-      once('gg-members-filter-autosubmit', '.gg-members-filters .gg-members-chip input, .gg-members-filters select', context).forEach(function (input) {
+      once('gg-members-filter-autosubmit', '.gg-members-filters .gg-members-chip input, .gg-members-filters select, .gm-filters .gm-chip input, .gm-filters select', context).forEach(function (input) {
         input.addEventListener('change', function () {
           input.form.submit();
         });

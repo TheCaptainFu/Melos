@@ -471,6 +471,27 @@ class MemberManager {
   }
 
   /**
+   * "Γιάννης Παπαδόπουλος" → "ΓΠ", for an avatar.
+   */
+  public static function initials(string $name): string {
+    $words = preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY);
+    if (!$words) {
+      return '?';
+    }
+    $first = mb_substr($words[0], 0, 1);
+    $last = count($words) > 1 ? mb_substr(end($words), 0, 1) : '';
+    // Without the accent: "Ά" → "Α" (no intl extension needed).
+    return strtr(mb_strtoupper($first . $last), ['Ά' => 'Α', 'Έ' => 'Ε', 'Ή' => 'Η', 'Ί' => 'Ι', 'Ό' => 'Ο', 'Ύ' => 'Υ', 'Ώ' => 'Ω', 'Ϊ' => 'Ι', 'Ϋ' => 'Υ']);
+  }
+
+  /**
+   * One of six soft avatar colours (0-5), the same for a name every time.
+   */
+  public static function tone(string $name): int {
+    return crc32($name) % 6;
+  }
+
+  /**
    * The grades (GUP/DAN) a member can have: 10 Gup up to 1 Gup, then
    * 1 Dan up to 9 Dan.
    */

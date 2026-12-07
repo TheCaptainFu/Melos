@@ -1,139 +1,177 @@
 {#
 /**
  * @file
- * Read-only profile page for a single member.
+ * Read-only profile page for a single member: who they are and where they
+ * stand on top, the rest in tabs (Στοιχεία, Πληρωμές, Έγγραφα, and
+ * whatever other modules add — e.g. Παρουσίες).
  *
  * Available variables:
- * - member: name, class_name, status, age, birth_date, enrollment_date,
- *   left_date, monthly_fee, phone, email, card_number, grade, amka, guardian_name, guardian_phone,
- *   notes, photo_url (dates already formatted as dd/mm/YYYY).
+ * - member: name, initials, tone (0-5, the avatar colour), class_name,
+ *   status, age, birth_date, enrollment_date, left_date, monthly_fee, phone,
+ *   email, card_number, grade, amka, guardian_name, guardian_phone, notes,
+ *   photo_url (dates already formatted as dd/mm/YYYY).
  * - finance: unpaid_months (formatted), outstanding, total_paid,
- *   payment_count, last_payment_date.
- * - documents: list of {label, files: [{name, url}]}.
+ *   payment_count, last_payment_date, recent (the latest few payments:
+ *   month, amount, date, notes).
+ * - documents: list of {key, label, required, files: [{name, url}]}.
  * - urls: edit, payments, delete, back.
  * - extra: sections from other modules (hook_gg_members_profile_alter()).
  */
 #}
-<div class="gg-members-admin gg-members-profile" lang="el">
-  <div class="gg-members-actions">
-    <a href="{{ urls.back }}" class="button">{{ '← Όλα τα μέλη'|t }}</a>
-    <a href="{{ urls.edit }}" class="button button--primary">{{ 'Επεξεργασία'|t }}</a>
-    <a href="{{ urls.payments }}" class="button">{{ 'Πληρωμές'|t }}</a>
-    <a href="{{ urls.delete }}" class="button button--danger gg-members-profile__delete">{{ 'Διαγραφή'|t }}</a>
+{% set owes = finance.unpaid_months is not empty %}
+{% set extra_html = extra|render %}
+{% set missing = documents|filter(d => not d.files and d.required)|length %}
+<div class="gg-members-admin gg-members-profile gm gm-profile" lang="el">
+
+  <div class="gm-topbar">
+    <a href="{{ urls.back }}" class="gm-back">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      {{ 'Όλα τα μέλη'|t }}
+    </a>
+    <div class="gm-topbar__actions">
+      <a href="{{ urls.delete }}" class="gm-btn gm-btn--danger-text">{{ 'Διαγραφή'|t }}</a>
+      <a href="{{ urls.payments }}" class="gm-btn gm-btn--ghost">{{ 'Πληρωμές'|t }}</a>
+      <a href="{{ urls.edit }}" class="gm-btn gm-btn--primary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+        {{ 'Επεξεργασία'|t }}
+      </a>
+    </div>
   </div>
 
-  <div class="gg-members-card gg-members-profile__header">
-    <div class="gg-members-profile__photo">
-      {% if member.photo_url %}
-        <img src="{{ member.photo_url }}" alt="{{ member.name }}">
+  {# Who, and where they stand. #}
+  <header class="gm-head">
+    {% if member.photo_url %}
+      <img class="gm-head__photo" src="{{ member.photo_url }}" alt="">
+    {% else %}
+      <span class="gm-avatar gm-avatar--lg gm-avatar--{{ member.tone }}" aria-hidden="true">{{ member.initials }}</span>
+    {% endif %}
+    <div class="gm-head__text">
+      <h2 class="gm-head__name">{{ member.name }}</h2>
+      <p class="gm-head__meta">
+        {% if member.class_name %}<span>{{ member.class_name }}</span>{% endif %}
+        {% if member.age is not null %}<span>{{ '@age ετών'|t({'@age': member.age}) }}</span>{% endif %}
+        {% if member.grade %}<span>{{ member.grade }}</span>{% endif %}
+        <span class="gm-status {{ member.status ? 'is-active' : 'is-inactive' }}">{{ member.status ? 'Ενεργό'|t : 'Ανενεργό'|t }}</span>
+      </p>
+    </div>
+    <a href="#pliromes" class="gm-owed {{ owes ? 'is-owes' : 'is-ok' }}">
+      {% if owes %}
+        <span class="gm-owed__label">{{ 'Οφειλή'|t }}</span>
+        <span class="gm-owed__amount">{{ finance.outstanding }}€</span>
       {% else %}
-        <span class="gg-members-profile__initial">{{ member.name|first|upper }}</span>
+        <span class="gm-owed__label">{{ 'Οφειλή'|t }}</span>
+        <span class="gm-owed__amount">{{ 'Ενήμερος'|t }}</span>
+      {% endif %}
+    </a>
+  </header>
+
+  <div class="gm-tabs" data-gm-tabs>
+    <div class="gm-tabs__list" role="tablist" aria-label="{{ 'Στοιχεία μέλους'|t }}">
+      <button type="button" role="tab" id="gm-tab-stoixeia" aria-controls="gm-panel-stoixeia" data-hash="stoixeia" class="gm-tab">{{ 'Στοιχεία'|t }}</button>
+      <button type="button" role="tab" id="gm-tab-pliromes" aria-controls="gm-panel-pliromes" data-hash="pliromes" class="gm-tab">
+        {{ 'Πληρωμές'|t }}{% if owes %}<span class="gm-tab__badge is-red">{{ finance.unpaid_months|length }}</span>{% endif %}
+      </button>
+      <button type="button" role="tab" id="gm-tab-eggrafa" aria-controls="gm-panel-eggrafa" data-hash="eggrafa" class="gm-tab">
+        {{ 'Έγγραφα'|t }}{% if missing %}<span class="gm-tab__badge is-red">{{ missing }}</span>{% endif %}
+      </button>
+      {% if extra_html|trim %}
+        <button type="button" role="tab" id="gm-tab-parousies" aria-controls="gm-panel-parousies" data-hash="parousies" class="gm-tab">{{ 'Παρουσίες'|t }}</button>
       {% endif %}
     </div>
-    <div class="gg-members-profile__identity">
-      <h2 class="gg-members-profile__name">{{ member.name }}</h2>
-      <div class="gg-members-profile__meta">
-        {% if member.age is not null %}<span>{{ '@age ετών'|t({'@age': member.age}) }}</span>{% endif %}
-        {% if member.class_name %}<span>{{ member.class_name }}</span>{% endif %}
-        <span class="gg-members-badge gg-members-badge--{{ member.status ? 'active' : 'inactive' }}">
-          {{ member.status ? 'Ενεργό'|t : 'Ανενεργό'|t }}
-        </span>
-        {% if finance.unpaid_months %}
-          <a href="{{ urls.payments }}" class="gg-members-badge gg-members-badge--owes" title="{{ finance.unpaid_months|join(', ') }}">{{ 'Χρωστάει'|t }} ({{ finance.unpaid_months|length }})</a>
-        {% else %}
-          <span class="gg-members-badge gg-members-badge--paid">{{ 'Ενήμερος'|t }}</span>
-        {% endif %}
-      </div>
-    </div>
-  </div>
 
-  <div class="gg-members-profile__grid">
-    <div class="gg-members-card gg-members-profile__section">
-      <h3>{{ 'Στοιχεία'|t }}</h3>
-      <dl>
-        <dt>{{ 'Ημερομηνία γέννησης'|t }}</dt>
-        <dd>{{ member.birth_date ?: '-' }}</dd>
-        <dt>{{ 'Τάξη'|t }}</dt>
-        <dd>{{ member.class_name ?: '-' }}</dd>
-        <dt>{{ 'Μηνιαία συνδρομή'|t }}</dt>
-        <dd>{{ member.monthly_fee }}€</dd>
-        <dt>{{ 'Ημερομηνία εγγραφής'|t }}</dt>
-        <dd>{{ member.enrollment_date ?: '-' }}</dd>
+    {# Στοιχεία #}
+    <section class="gm-tabpanel" role="tabpanel" id="gm-panel-stoixeia" aria-labelledby="gm-tab-stoixeia">
+      <dl class="gm-rows">
+        <div><dt>{{ 'Ημερομηνία γέννησης'|t }}</dt><dd>{{ member.birth_date ?: '—' }}{% if member.age is not null %} <span class="gm-rows__aside">({{ '@age ετών'|t({'@age': member.age}) }})</span>{% endif %}</dd></div>
+        <div><dt>{{ 'Τάξη'|t }}</dt><dd>{{ member.class_name ?: '—' }}</dd></div>
+        <div><dt>{{ 'GUP/DAN'|t }}</dt><dd>{{ member.grade ?: '—' }}</dd></div>
+        <div><dt>{{ 'Μηνιαία συνδρομή'|t }}</dt><dd>{{ member.monthly_fee }}€</dd></div>
+        <div><dt>{{ 'Ημερομηνία εγγραφής'|t }}</dt><dd>{{ member.enrollment_date ?: '—' }}</dd></div>
         {% if member.left_date %}
-          <dt>{{ 'Ημερομηνία αποχώρησης'|t }}</dt>
-          <dd>{{ member.left_date }}</dd>
+          <div><dt>{{ 'Ημερομηνία αποχώρησης'|t }}</dt><dd>{{ member.left_date }}</dd></div>
         {% endif %}
-        <dt>{{ 'Τηλέφωνο'|t }}</dt>
-        <dd>{% if member.phone %}<a href="tel:{{ member.phone }}">{{ member.phone }}</a>{% else %}-{% endif %}</dd>
-        <dt>{{ 'Email'|t }}</dt>
-        <dd>{% if member.email %}<a href="mailto:{{ member.email }}">{{ member.email }}</a>{% else %}-{% endif %}</dd>
-        <dt>{{ 'Αριθμός δελτίου'|t }}</dt>
-        <dd>{{ member.card_number ?: '-' }}</dd>
-        <dt>{{ 'GUP/DAN'|t }}</dt>
-        <dd>{{ member.grade ?: '-' }}</dd>
-        <dt>{{ 'ΑΜΚΑ'|t }}</dt>
-        <dd>{{ member.amka ?: '-' }}</dd>
+        <div><dt>{{ 'Αριθμός δελτίου'|t }}</dt><dd>{{ member.card_number ?: '—' }}</dd></div>
+        <div><dt>{{ 'ΑΜΚΑ'|t }}</dt><dd>{{ member.amka ?: '—' }}</dd></div>
+        <div><dt>{{ 'Τηλέφωνο'|t }}</dt><dd>{% if member.phone %}<a href="tel:{{ member.phone }}">{{ member.phone }}</a>{% else %}—{% endif %}</dd></div>
+        <div><dt>{{ 'Email'|t }}</dt><dd>{% if member.email %}<a href="mailto:{{ member.email }}">{{ member.email }}</a>{% else %}—{% endif %}</dd></div>
       </dl>
-    </div>
 
-    <div class="gg-members-card gg-members-profile__section">
-      <h3>{{ 'Κηδεμόνας'|t }}</h3>
+      <h3 class="gm-subtitle">{{ 'Κηδεμόνας'|t }}</h3>
       {% if member.guardian_name or member.guardian_phone %}
-        <dl>
-          <dt>{{ 'Ονοματεπώνυμο'|t }}</dt>
-          <dd>{{ member.guardian_name ?: '-' }}</dd>
-          <dt>{{ 'Τηλέφωνο'|t }}</dt>
-          <dd>{% if member.guardian_phone %}<a href="tel:{{ member.guardian_phone }}">{{ member.guardian_phone }}</a>{% else %}-{% endif %}</dd>
+        <dl class="gm-rows">
+          <div><dt>{{ 'Ονοματεπώνυμο'|t }}</dt><dd>{{ member.guardian_name ?: '—' }}</dd></div>
+          <div><dt>{{ 'Τηλέφωνο'|t }}</dt><dd>{% if member.guardian_phone %}<a href="tel:{{ member.guardian_phone }}">{{ member.guardian_phone }}</a>{% else %}—{% endif %}</dd></div>
         </dl>
       {% else %}
-        <p class="gg-members-legend">{{ 'Δεν έχουν συμπληρωθεί στοιχεία κηδεμόνα.'|t }}</p>
+        <p class="gm-muted-text">{{ 'Δεν έχουν συμπληρωθεί στοιχεία κηδεμόνα.'|t }}</p>
       {% endif %}
-    </div>
 
-    <div class="gg-members-card gg-members-profile__section">
-      <h3>{{ 'Οικονομικά'|t }}</h3>
-      <dl>
-        <dt>{{ 'Σύνολο πληρωμών'|t }}</dt>
-        <dd>{{ finance.total_paid }}€ ({{ finance.payment_count }})</dd>
-        <dt>{{ 'Τελευταία πληρωμή'|t }}</dt>
-        <dd>{{ finance.last_payment_date ?: 'Καμία ακόμα'|t }}</dd>
-        <dt>{{ 'Οφειλή'|t }}</dt>
-        <dd>
-          {% if finance.unpaid_months %}
-            <strong class="gg-members-profile__owes">{{ finance.outstanding }}€</strong><br>
-            {{ finance.unpaid_months|join(', ') }}
-          {% else %}
-            {{ 'Καμία'|t }}
-          {% endif %}
-        </dd>
+      {% if member.notes %}
+        <h3 class="gm-subtitle">{{ 'Σημειώσεις'|t }}</h3>
+        <p class="gm-notes">{{ member.notes }}</p>
+      {% endif %}
+    </section>
+
+    {# Πληρωμές #}
+    <section class="gm-tabpanel" role="tabpanel" id="gm-panel-pliromes" aria-labelledby="gm-tab-pliromes">
+      <dl class="gm-rows">
+        <div><dt>{{ 'Οφειλή'|t }}</dt><dd>{% if owes %}<strong class="gm-text-red">{{ finance.outstanding }}€</strong>{% else %}<span class="gm-text-green">{{ 'Καμία — ενήμερος'|t }}</span>{% endif %}</dd></div>
+        {% if owes %}
+          <div><dt>{{ 'Απλήρωτοι μήνες'|t }}</dt><dd>{{ finance.unpaid_months|join(', ') }}</dd></div>
+        {% endif %}
+        <div><dt>{{ 'Σύνολο πληρωμών'|t }}</dt><dd>{{ finance.total_paid }}€ <span class="gm-rows__aside">({{ finance.payment_count == 1 ? '1 πληρωμή'|t : '@count πληρωμές'|t({'@count': finance.payment_count}) }})</span></dd></div>
+        <div><dt>{{ 'Τελευταία πληρωμή'|t }}</dt><dd>{{ finance.last_payment_date ?: 'Καμία ακόμα'|t }}</dd></div>
       </dl>
-      <a href="{{ urls.payments }}">{{ 'Καταχώρηση / ιστορικό πληρωμών →'|t }}</a>
-    </div>
 
-    <div class="gg-members-card gg-members-profile__section">
-      <h3>{{ 'Έγγραφα'|t }}</h3>
-      <dl>
+      {% if finance.recent %}
+        <h3 class="gm-subtitle">{{ 'Τελευταίες πληρωμές'|t }}</h3>
+        <ul class="gm-lines">
+          {% for payment in finance.recent %}
+            <li>
+              <span class="gm-lines__main">{{ payment.month }}{% if payment.notes %} <span class="gm-rows__aside">· {{ payment.notes }}</span>{% endif %}</span>
+              <span class="gm-lines__aside">{{ payment.date }}</span>
+              <strong class="gm-lines__amount">{{ payment.amount }}€</strong>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <a href="{{ urls.payments }}" class="gm-btn gm-btn--primary gm-tabpanel__cta">{{ owes ? 'Καταχώρηση πληρωμής'|t : 'Όλες οι πληρωμές'|t }}</a>
+    </section>
+
+    {# Έγγραφα #}
+    <section class="gm-tabpanel" role="tabpanel" id="gm-panel-eggrafa" aria-labelledby="gm-tab-eggrafa">
+      <ul class="gm-files">
         {% for document in documents %}
-          <dt>{{ document.label }}</dt>
-          <dd>
-            {% for file in document.files %}
-              <a href="{{ file.url }}" target="_blank">{{ file.name }}</a>{% if not loop.last %}<br>{% endif %}
-            {% else %}
-              <span class="gg-members-badge gg-members-badge--owes">{{ 'Δεν έχει'|t }}</span>
-            {% endfor %}
-          </dd>
+          <li class="gm-file {{ document.files ? 'is-ok' : (document.required ? 'is-missing' : 'is-none') }}">
+            <span class="gm-file__icon" aria-hidden="true">
+              {% if document.files %}
+                <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+              {% elseif document.required %}
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>
+              {% else %}
+                <svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>
+              {% endif %}
+            </span>
+            <span class="gm-file__text">
+              <span class="gm-file__label">{{ document.label }}</span>
+              {% for file in document.files %}
+                <a href="{{ file.url }}" target="_blank" class="gm-file__link" title="{{ file.name }}">{{ file.name }}</a>
+              {% else %}
+                <span class="gm-file__none">{{ document.required ? 'Λείπει'|t : 'Δεν έχει ανέβει'|t }}</span>
+              {% endfor %}
+            </span>
+          </li>
         {% endfor %}
-      </dl>
-    </div>
+      </ul>
+      <a href="{{ urls.edit }}" class="gm-btn gm-btn--ghost gm-tabpanel__cta">{{ 'Ανέβασμα εγγράφων'|t }}</a>
+    </section>
 
     {# Sections from other modules (e.g. the attendance card). #}
-    {{ extra }}
+    {% if extra_html|trim %}
+      <section class="gm-tabpanel" role="tabpanel" id="gm-panel-parousies" aria-labelledby="gm-tab-parousies">
+        {{ extra_html }}
+      </section>
+    {% endif %}
   </div>
-
-  {% if member.notes %}
-    <div class="gg-members-card gg-members-profile__section">
-      <h3>{{ 'Σημειώσεις'|t }}</h3>
-      <p class="gg-members-profile__notes">{{ member.notes }}</p>
-    </div>
-  {% endif %}
 </div>
