@@ -4,7 +4,7 @@ private/
 web/sites/php_storage/
 
 # Composer
-vendor/
+/vendor/
 web/core/
 web/modules/contrib/
 web/themes/contrib/

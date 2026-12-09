@@ -65,3 +65,24 @@ gg_members.payments:
   requirements:
     _permission: 'administer gg_members'
     member: \d+
+
+# GUP/DAN: a new grade (with its certificate), in a pop-up from the member
+# form; and removing one.
+gg_members.grade_add:
+  path: '/admin/members/{member}/grade/add'
+  defaults:
+    _form: '\Drupal\gg_members\Form\GradeForm'
+    _title: 'Νέος βαθμός'
+  requirements:
+    _permission: 'administer gg_members'
+    member: \d+
+
+gg_members.grade_remove:
+  path: '/admin/members/{member}/grade/{grade}/remove'
+  defaults:
+    _controller: '\Drupal\gg_members\Form\GradeForm::remove'
+  requirements:
+    _permission: 'administer gg_members'
+    _csrf_token: 'TRUE'
+    member: \d+
+    grade: \d+

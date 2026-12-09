@@ -6,6 +6,25 @@
  */
 
 /**
+ * The grade history table (also used by update 10016).
+ */
+function gg_members_grade_table(): array {
+  return [
+    'description' => 'A member\'s grades (GUP/DAN) over time, each with an optional certificate file; the latest is the member\'s current grade.',
+    'fields' => [
+      'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+      'member_id' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'grade' => ['type' => 'varchar', 'length' => 16, 'not null' => TRUE, 'description' => 'E.g. "3 Gup" or "1 Dan".'],
+      'awarded_date' => ['type' => 'varchar', 'length' => 10, 'not null' => FALSE, 'description' => 'Y-m-d, when the grade was awarded.'],
+      'fid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE, 'description' => 'The certificate file, if any.'],
+      'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+    ],
+    'primary key' => ['id'],
+    'indexes' => ['member_id' => ['member_id']],
+  ];
+}
+
+/**
  * Implements hook_schema().
  */
 function gg_members_schema() {
@@ -230,6 +249,8 @@ function gg_members_schema() {
   ];
 
   $schema['gg_members_fee'] = gg_members_fee_table();
+
+  $schema['gg_members_grade'] = gg_members_grade_table();
 
   return $schema;
 }
@@ -548,5 +569,27 @@ function gg_members_update_10015(): void {
       'not null' => FALSE,
       'description' => 'Grade (GUP/DAN), e.g. "3 Gup" or "1 Dan".',
     ]);
+  }
+}
+
+/**
+ * Grade history (GUP/DAN over time, each with its certificate). Members who
+ * already have a grade get it as their first entry, without a date.
+ */
+function gg_members_update_10016(): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('gg_members_grade')) {
+    $schema->createTable('gg_members_grade', gg_members_grade_table());
+    $database = \Drupal::database();
+    $now = \Drupal::time()->getRequestTime();
+    foreach ($database->query("SELECT id, grade FROM {gg_members_member} WHERE grade IS NOT NULL AND grade <> ''")->fetchAllKeyed() as $id => $grade) {
+      $database->insert('gg_members_grade')->fields([
+        'member_id' => $id,
+        'grade' => $grade,
+        'awarded_date' => NULL,
+        'fid' => NULL,
+        'created' => $now,
+      ])->execute();
+    }
   }
 }
