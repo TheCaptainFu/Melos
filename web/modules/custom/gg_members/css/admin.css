@@ -2303,3 +2303,161 @@ a.gg-members-month-nav__arrow:focus-visible {
     font-size: .72rem;
   }
 }
+
+/* GUP/DAN box on the member form: earlier grades as simple lines, then
+   the new grade with its file next to it. */
+.gg-members-grade-history {
+  margin: 0 0 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.gg-members-grade-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 8px 12px;
+}
+
+.gg-members-grade-row + .gg-members-grade-row {
+  border-top: 1px solid #f0f1f3;
+}
+
+.gg-members-grade-row__grade {
+  min-width: 60px;
+}
+
+.gg-members-grade-row__file {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gg-members-grade-row__nofile {
+  flex: 1;
+  color: #9ca3af;
+}
+
+.gg-members-grade-remove {
+  margin-left: auto;
+  padding: 5px 12px;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  background: #fef2f2;
+  font-size: .8rem;
+  font-weight: 600;
+  color: #b91c1c;
+  text-decoration: none;
+}
+
+.gg-members-grade-remove:hover,
+.gg-members-grade-remove:focus {
+  background: #fee2e2;
+  color: #991b1b;
+  text-decoration: none;
+}
+
+.button.gg-members-grade-add {
+  margin: 0;
+}
+
+/* The pop-up's form. */
+.gg-members-grade-form .form-item {
+  margin-top: 0;
+}
+
+/* The grades as buttons: GUP in one block, DAN in the next. */
+.gg-grade-picker .form-radios,
+.gg-grade-picker.form-radios {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gg-grade-picker .form-item {
+  position: relative;
+  margin: 0;
+  padding: 0;
+}
+
+.gg-grade-picker .form-item.is-dan:first-of-type,
+.gg-grade-picker .form-item:nth-child(11) {
+  grid-column-start: 1;
+}
+
+.gg-grade-picker input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.gg-grade-picker label.option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  margin: 0;
+  padding: 0 6px;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  background: #fff;
+  font-size: .9rem;
+  font-weight: 600;
+  color: #344054;
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s, color .15s;
+}
+
+.gg-grade-picker label.option:hover {
+  border-color: #84adff;
+  color: #1d4ed8;
+}
+
+.gg-grade-picker .form-item.is-dan label.option {
+  background: #111827;
+  border-color: #111827;
+  color: #fff;
+}
+
+.gg-grade-picker .form-item.is-dan label.option:hover {
+  background: #1f2937;
+}
+
+.gg-grade-picker .form-item:has(input:checked) label.option {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .2);
+}
+
+.gg-grade-picker .form-item.is-taken label.option,
+.gg-grade-picker .form-item.is-taken.is-dan label.option {
+  border-style: dashed;
+  border-color: #d0d5dd;
+  background: #f2f4f7;
+  color: #98a2b3;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.gg-grade-picker .form-item:has(input:focus-visible) label.option {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Profile: the grade history under the current grade. */
+.gg-members-grade-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: .85rem;
+  font-weight: 400;
+}
+
+.gg-members-grade-list li {
+  margin: 0 0 2px;
+}

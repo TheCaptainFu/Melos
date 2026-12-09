@@ -577,6 +577,9 @@ class MemberManager {
       }
 
       $this->database->delete('gg_members_file')->condition('member_id', $id)->execute();
+      foreach ($this->getGrades($id) as $grade) {
+        $this->removeGrade($id, (int) $grade->id);
+      }
       $this->database->delete('gg_members_payment')->condition('member_id', $id)->execute();
       $this->database->delete('gg_members_fee')->condition('member_id', $id)->execute();
       $this->database->delete('gg_members_member')->condition('id', $id)->execute();
@@ -604,7 +607,6 @@ class MemberManager {
       'enrollment_date' => $data['enrollment_date'] ?? NULL,
       'birth_date' => ($data['birth_date'] ?? NULL) ?: NULL,
       'card_number' => ($data['card_number'] ?? NULL) ?: NULL,
-      'grade' => isset(self::gradeOptions()[$data['grade'] ?? '']) ? $data['grade'] : NULL,
       'amka' => ($data['amka'] ?? NULL) ?: NULL,
       'status' => (int) ($data['status'] ?? 1),
       'left_date' => ($data['left_date'] ?? NULL) ?: NULL,
@@ -691,6 +693,85 @@ class MemberManager {
       }
       $this->database->delete('gg_members_file')->condition('id', $rowId)->execute();
     }
+  }
+
+  /**
+   * A member's grades, the best first: any Dan above any Gup, a higher Dan
+   * above a lower one, a lower Gup number above a higher one (1 Gup is the
+   * last before black belt). The same grade twice: the newest first.
+   *
+   * @return \stdClass[]
+   *   id, grade, awarded_date (Y-m-d or NULL), fid (or NULL).
+   */
+  public function getGrades(int $memberId): array {
+    $rows = $this->database->query(
+      'SELECT id, grade, awarded_date, fid FROM {gg_members_grade} WHERE member_id = :id ORDER BY id DESC',
+      [':id' => $memberId]
+    )->fetchAll();
+    usort($rows, fn($a, $b) => self::gradeRank($b->grade) <=> self::gradeRank($a->grade) ?: $b->id <=> $a->id);
+    return $rows;
+  }
+
+  /**
+   * How high a grade is: 10 Gup = 1 … 1 Gup = 10, 1 Dan = 11 … 9 Dan = 19.
+   */
+  public static function gradeRank(string $grade): int {
+    [$number, $kind] = array_pad(explode(' ', trim($grade)), 2, '');
+    return strcasecmp($kind, 'Dan') === 0 ? 10 + (int) $number : 11 - (int) $number;
+  }
+
+  /**
+   * Adds a grade to a member's history, with its certificate if given, and
+   * makes the latest grade their current one.
+   */
+  public function addGrade(int $memberId, string $grade, ?string $date, ?int $fid): void {
+    if (!isset(self::gradeOptions()[$grade])) {
+      return;
+    }
+    if ($fid && ($file = $this->entityTypeManager->getStorage('file')->load($fid)) instanceof FileInterface) {
+      if (!$file->isPermanent()) {
+        $file->setPermanent();
+        $file->save();
+      }
+      $this->fileUsage->add($file, 'gg_members', 'gg_members_member', $memberId);
+    }
+    else {
+      $fid = NULL;
+    }
+    $this->database->insert('gg_members_grade')->fields([
+      'member_id' => $memberId,
+      'grade' => $grade,
+      'awarded_date' => $date ?: NULL,
+      'fid' => $fid,
+      'created' => $this->time->getRequestTime(),
+    ])->execute();
+    $this->refreshCurrentGrade($memberId);
+  }
+
+  /**
+   * Removes one entry of a member's grade history (and its certificate).
+   */
+  public function removeGrade(int $memberId, int $gradeId): void {
+    $row = $this->database->query('SELECT fid FROM {gg_members_grade} WHERE id = :id AND member_id = :member', [':id' => $gradeId, ':member' => $memberId])->fetchObject();
+    if (!$row) {
+      return;
+    }
+    if ($row->fid && ($file = $this->entityTypeManager->getStorage('file')->load($row->fid)) instanceof FileInterface) {
+      $this->releaseFile($file, $memberId);
+    }
+    $this->database->delete('gg_members_grade')->condition('id', $gradeId)->execute();
+    $this->refreshCurrentGrade($memberId);
+  }
+
+  /**
+   * The member's grade: the best in their history (or none).
+   */
+  protected function refreshCurrentGrade(int $memberId): void {
+    $grades = $this->getGrades($memberId);
+    $this->database->update('gg_members_member')
+      ->fields(['grade' => $grades ? $grades[0]->grade : NULL])
+      ->condition('id', $memberId)
+      ->execute();
   }
 
   /**

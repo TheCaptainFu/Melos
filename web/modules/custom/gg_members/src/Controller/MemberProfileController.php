@@ -74,6 +74,8 @@ class MemberProfileController extends ControllerBase {
         'email' => $record->email,
         'card_number' => $record->card_number,
         'grade' => $record->grade ?? NULL,
+        'grades' => $this->gradeHistory($member),
+        'grade_file_url' => ($history = $this->gradeHistory($member)) ? $history[0]['file_url'] : NULL,
         'amka' => $record->amka,
         'guardian_name' => $record->guardian_name,
         'guardian_phone' => $record->guardian_phone,
@@ -116,6 +118,20 @@ class MemberProfileController extends ControllerBase {
   protected function age(?string $birthDate): ?int {
     $parsed = $birthDate ? \DateTimeImmutable::createFromFormat('Y-m-d', $birthDate) : FALSE;
     return $parsed ? $parsed->diff(new \DateTimeImmutable('today'))->y : NULL;
+  }
+
+
+  /**
+   * The member's grades for the profile: grade, date, certificate link.
+   */
+  protected function gradeHistory(int $member): array {
+    $rows = $this->memberManager->getGrades($member);
+    $files = $this->entityTypeManager()->getStorage('file')->loadMultiple(array_filter(array_map(fn($g) => (int) $g->fid, $rows)));
+    return array_map(fn($g) => [
+      'grade' => $g->grade,
+      'date' => $this->formatDate($g->awarded_date),
+      'file_url' => $g->fid && isset($files[$g->fid]) ? $files[$g->fid]->createFileUrl() : NULL,
+    ], $rows);
   }
 
 }

@@ -70,7 +70,10 @@
         <dt>{{ 'Αριθμός δελτίου'|t }}</dt>
         <dd>{{ member.card_number ?: '-' }}</dd>
         <dt>{{ 'GUP/DAN'|t }}</dt>
-        <dd>{{ member.grade ?: '-' }}</dd>
+        <dd>
+          {{ member.grade ?: '-' }}
+          {% if member.grade_file_url %} · <a href="{{ member.grade_file_url }}" target="_blank">{{ 'δίπλωμα'|t }}</a>{% endif %}
+        </dd>
         <dt>{{ 'ΑΜΚΑ'|t }}</dt>
         <dd>{{ member.amka ?: '-' }}</dd>
       </dl>

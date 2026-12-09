@@ -4,6 +4,7 @@ namespace Drupal\gg_members\Form;
 
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
 use Drupal\gg_members\MemberManager;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -77,13 +78,6 @@ class MemberForm extends FormBase {
       '#attributes' => ['autocomplete' => 'off'],
     ];
 
-    $form['personal']['grade'] = [
-      '#type' => 'select',
-      '#title' => $this->t('GUP/DAN'),
-      '#options' => MemberManager::gradeOptions(),
-      '#empty_option' => $this->t('- Χωρίς -'),
-      '#default_value' => $this->member->grade ?? '',
-    ];
 
     $form['personal']['amka'] = [
       '#type' => 'textfield',
@@ -93,6 +87,63 @@ class MemberForm extends FormBase {
       '#default_value' => $this->member->amka ?? '',
       '#attributes' => ['inputmode' => 'numeric', 'pattern' => '[0-9]{11}', 'autocomplete' => 'off'],
     ];
+
+    // GUP/DAN in a box of its own: the grades (best first), a red
+    // "Αφαίρεση" on each, and "+ Προσθήκη" opening a pop-up (grade + file).
+    $form['grades'] = [
+      '#type' => 'fieldset',
+      '#title' => $this->t('GUP/DAN'),
+      '#attributes' => ['class' => ['gg-members-fieldset', 'gg-members-grades']],
+    ];
+    $memberId = !empty($this->member->id) ? (int) $this->member->id : 0;
+    $history = $memberId ? $this->memberManager->getGrades($memberId) : [];
+    $back = MemberManager::backFromRequest();
+    if ($history) {
+      $files = \Drupal::entityTypeManager()->getStorage('file')->loadMultiple(array_filter(array_map(fn($g) => (int) $g->fid, $history)));
+      $form['grades']['history'] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['gg-members-grade-history']],
+      ];
+      foreach ($history as $i => $grade) {
+        $file = $grade->fid ? ($files[$grade->fid] ?? NULL) : NULL;
+        $remove = MemberManager::withBack(Url::fromRoute('gg_members.grade_remove', ['member' => $memberId, 'grade' => $grade->id]), $back);
+        $form['grades']['history'][$grade->id] = [
+          '#type' => 'container',
+          '#attributes' => ['class' => ['gg-members-grade-row']],
+          'grade' => ['#markup' => '<strong class="gg-members-grade-row__grade">' . $grade->grade . '</strong>' . ($i === 0 ? ' <span class="gg-members-badge gg-members-badge--active">' . $this->t('ανώτερος') . '</span>' : '')],
+          'file' => $file
+            ? ['#type' => 'link', '#title' => $file->getFilename(), '#url' => Url::fromUri($file->createFileUrl(FALSE)), '#attributes' => ['target' => '_blank', 'class' => ['gg-members-grade-row__file']]]
+            : ['#markup' => '<span class="gg-members-grade-row__nofile">' . $this->t('χωρίς αρχείο') . '</span>'],
+          'remove' => [
+            '#type' => 'link',
+            '#title' => $this->t('Αφαίρεση'),
+            '#url' => $remove,
+            '#attributes' => [
+              'class' => ['gg-members-grade-remove'],
+              'onclick' => 'return confirm(' . json_encode((string) $this->t('Είστε σίγουρος ότι θέλετε να αφαιρέσετε τον βαθμό @grade;', ['@grade' => $grade->grade])) . ');',
+            ],
+          ],
+        ];
+      }
+    }
+    if ($memberId) {
+      $form['grades']['add'] = [
+        '#type' => 'link',
+        '#title' => $this->t('+ Προσθήκη'),
+        '#url' => MemberManager::withBack(Url::fromRoute('gg_members.grade_add', ['member' => $memberId]), $back),
+        '#attributes' => [
+          'class' => ['use-ajax', 'button', 'gg-members-grade-add'],
+          'data-dialog-type' => 'modal',
+          'data-dialog-options' => json_encode(['width' => 560, 'title' => (string) $this->t('Νέος βαθμός')]),
+        ],
+        '#attached' => ['library' => ['core/drupal.dialog.ajax']],
+      ];
+    }
+    else {
+      $form['grades']['later'] = [
+        '#markup' => '<p class="gg-members-legend">' . $this->t('Ο βαθμός (GUP/DAN) προστίθεται αφού αποθηκευτεί το μέλος.') . '</p>',
+      ];
+    }
 
     $form['subscription'] = [
       '#type' => 'fieldset',
@@ -336,7 +387,6 @@ class MemberForm extends FormBase {
       'enrollment_date' => $form_state->getValue('enrollment_date'),
       'birth_date' => $form_state->getValue('birth_date'),
       'card_number' => trim((string) $form_state->getValue('card_number')),
-      'grade' => (string) $form_state->getValue('grade'),
       'amka' => trim((string) $form_state->getValue('amka')),
       'status' => $form_state->getValue('status'),
       'left_date' => $form_state->getValue('status')
@@ -374,7 +424,9 @@ class MemberForm extends FormBase {
       $this->memberManager->syncMemberFiles((int) $id, $category, $fids);
     }
 
-    $form_state->setRedirectUrl(MemberManager::listUrl(MemberManager::backFromRequest()));
+    // To the member's profile (what was just saved), not back to the list;
+    // its "Όλα τα μέλη" still returns to the same roster page.
+    $form_state->setRedirectUrl(MemberManager::withBack(Url::fromRoute('gg_members.member_view', ['member' => (int) $id]), MemberManager::backFromRequest()));
   }
 
 }
