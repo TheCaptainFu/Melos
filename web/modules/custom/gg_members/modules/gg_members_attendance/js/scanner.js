@@ -93,6 +93,9 @@
   function beep(ok) {
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') {
+        audio.resume();
+      }
       var oscillator = audio.createOscillator();
       var gain = audio.createGain();
       oscillator.frequency.value = ok ? 880 : 220;
@@ -398,8 +401,37 @@
       });
     }
 
-    startScreen.hidden = true;
-    beep(true);
+    // Opens straight away, no "start" tap — but browsers let a page make
+    // sound only after a tap or a key (a keyboard reader's typing counts).
+    // Until then, a note to tap; a COM reader types nothing.
+    var soundNote = document.querySelector('[data-sound]');
+    try {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    catch (e) {
+      // No sound is fine.
+    }
+    function soundCheck() {
+      soundNote.hidden = !audio || audio.state !== 'suspended';
+    }
+    function unlockSound() {
+      if (audio && audio.state === 'suspended') {
+        audio.resume().then(soundCheck);
+      }
+    }
+    document.addEventListener('pointerdown', unlockSound);
+    document.addEventListener('keydown', unlockSound);
+    if (audio) {
+      audio.onstatechange = soundCheck;
+    }
+    setTimeout(soundCheck, 300);
+    // The door's home page opens this one from now on, on this device.
+    try {
+      localStorage.setItem('ggScannerMode', 'usb');
+    }
+    catch (e) {
+      // Private browsing: the door keeps the camera first.
+    }
     keepAwake();
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') {
@@ -418,16 +450,18 @@
   }
 
   function start() {
-    if (config.usb) {
-      startUsb();
-      return;
-    }
     if (!window.isSecureContext || !navigator.mediaDevices) {
       showError(text.insecure);
       return;
     }
     startScreen.hidden = true;
     beep(true);
+    try {
+      localStorage.setItem('ggScannerMode', 'camera');
+    }
+    catch (e) {
+      // Fine.
+    }
     Promise.all([
       fetch(config.tokenUrl, { credentials: 'same-origin' }).then(function (r) { return r.text(); }),
       navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false }),
@@ -449,7 +483,12 @@
     });
   }
 
-  startScreen.querySelector('button').addEventListener('click', start);
+  if (config.usb) {
+    startUsb();
+  }
+  else {
+    startScreen.querySelector('button').addEventListener('click', start);
+  }
   // For tests: what a scanned card would do, without a camera.
   window.ggScanner.handle = function (code) {
     if (!csrfToken) {

@@ -57,18 +57,32 @@
         <span class="g-pill">{{ 'Είσοδος'|t }}</span>
       </header>
 
-      <a class="g-primary door__scan" href="{{ scanner_url }}">
+      <a class="g-primary door__scan" href="{{ scanner_url }}" data-scan-main>
         <span class="door__scan-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4" rx=".5"/><rect x="13" y="13" width="4" height="4" rx=".5"/><path d="M13 7h4v2M7 15v2h2"/></svg>
         </span>
         {{ 'Άνοιξε τον σαρωτή'|t }}
-        <span class="door__scan-hint">{{ 'Τα μέλη δείχνουν την κάρτα τους στην κάμερα'|t }}</span>
+        <span class="door__scan-hint" data-scan-hint>{{ 'Τα μέλη δείχνουν την κάρτα τους στην κάμερα'|t }}</span>
       </a>
       {% if usb_url %}
-        <a class="g-ghost door__usb" href="{{ usb_url }}">
+        <a class="g-ghost door__usb" href="{{ usb_url }}" data-scan-other>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
-          {{ 'Σαρωτής USB (χωρίς κάμερα)'|t }}
+          <span data-scan-other-label>{{ 'Σαρωτής USB (χωρίς κάμερα)'|t }}</span>
         </a>
+        {# A device that used the USB reader last opens it with the big
+           button; the camera becomes the other choice. #}
+        <script>
+          try {
+            if (localStorage.getItem('ggScannerMode') === 'usb') {
+              document.querySelector('[data-scan-main]').href = {{ usb_url|json_encode|raw }};
+              document.querySelector('[data-scan-hint]').textContent = {{ 'Τα μέλη περνούν την κάρτα τους από τον σαρωτή USB'|t|json_encode|raw }};
+              document.querySelector('[data-scan-other]').href = {{ scanner_url|json_encode|raw }};
+              document.querySelector('[data-scan-other-label]').textContent = {{ 'Σαρωτής με κάμερα'|t|json_encode|raw }};
+              document.querySelector('[data-scan-other] svg').innerHTML = '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>';
+            }
+          }
+          catch (e) {}
+        </script>
       {% endif %}
 
       <section class="door__today g-card">
