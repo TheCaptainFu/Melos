@@ -41,6 +41,8 @@ class Attendance {
   public function scan(string $scanned): array {
     $token = QrCards::tokenFromScan($scanned);
     $memberId = $token ? $this->cards->memberIdByToken($token) : NULL;
+    // A card reader that dropped or mistyped a character or two.
+    $memberId = $memberId ?: $this->cards->memberIdByNearToken($scanned);
     $member = $memberId ? $this->memberManager->getMember($memberId) : NULL;
     if (!$member) {
       return ['state' => 'unknown'];

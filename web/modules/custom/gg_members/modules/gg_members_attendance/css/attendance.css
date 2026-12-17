@@ -77,6 +77,12 @@
   margin: 0;
 }
 
+.gg-attendance-day__scanners {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .button.gg-attendance-day__scan {
   margin: 0;
 }

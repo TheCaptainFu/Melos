@@ -7,7 +7,8 @@
  * Available variables:
  * - club, logo (URL or NULL), initial, date (today, in Greek),
  *   today (how many came today), recent (the last few: name, time),
- *   scanner_url, logout_url, address (this page's address, to type again),
+ *   scanner_url, usb_url (the same, for a USB card reader), logout_url,
+ *   address (this page's address, to type again),
  *   manage_url (the Παρουσιολόγιο tab, for the coach; NULL otherwise).
  */
 #}
@@ -28,6 +29,7 @@
     .door__scan-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; background: rgba(255,255,255,.16); }
     .door__scan-icon svg { width: 36px; height: 36px; }
     .door__scan-hint { font-size: .9rem; font-weight: 500; opacity: .85; text-align: center; }
+    .door__usb { justify-content: center; padding: 14px 18px; }
     .door__today { display: flex; align-items: center; gap: 18px; padding: 18px 20px; }
     .door__count { min-width: 64px; font-size: 2.8rem; font-weight: 800; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
     .door__today-text { display: flex; flex-direction: column; gap: 3px; }
@@ -62,6 +64,12 @@
         {{ 'Άνοιξε τον σαρωτή'|t }}
         <span class="door__scan-hint">{{ 'Τα μέλη δείχνουν την κάρτα τους στην κάμερα'|t }}</span>
       </a>
+      {% if usb_url %}
+        <a class="g-ghost door__usb" href="{{ usb_url }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
+          {{ 'Σαρωτής USB (χωρίς κάμερα)'|t }}
+        </a>
+      {% endif %}
 
       <section class="door__today g-card">
         <span class="door__count">{{ today }}</span>

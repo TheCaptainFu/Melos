@@ -7,6 +7,14 @@
  * Reads with the browser's own BarcodeDetector where there is one (Chrome
  * on Android), else with jsQR (loaded only then). The same card held up
  * for a while is sent once, not every frame.
+ *
+ * With a USB/Bluetooth card reader (config.usb) there is no camera: the
+ * reader "types" the card's link and Enter, and the page catches the keys.
+ * It goes by which key was pressed, not by the letter it gave, so a
+ * computer left on the Greek keyboard reads the card just the same.
+ * A reader set up as a serial port (COM) is read straight from the port
+ * instead (Chrome/Edge on a computer): then the page needs no focus and
+ * the computer can be used for other work meanwhile.
  */
 (function () {
   'use strict';
@@ -27,6 +35,8 @@
   var lastCode = null;
   var lastAt = 0;
   var audio = null;
+  // Cards read by a USB reader while an answer was up, in turn.
+  var queue = [];
 
   // How long an answer stays up, and how soon the same card counts again.
   var SHOW_MS = 2600;
@@ -138,12 +148,20 @@
       countBox.textContent = text.count.replace('@count', result.today);
     }
     beep(result.state === 'ok' || result.state === 'again');
+    // Already in today: a second short beep, told apart by ear (the
+    // computer may be busy with other work, the page out of sight).
+    if (result.state === 'again') {
+      setTimeout(function () { beep(true); }, 220);
+    }
     if (navigator.vibrate) {
       navigator.vibrate(result.state === 'ok' ? 80 : [80, 60, 80]);
     }
     setTimeout(function () {
       resultBox.hidden = true;
       busy = false;
+      if (queue.length) {
+        send(queue.shift());
+      }
     }, SHOW_MS);
   }
 
@@ -198,7 +216,212 @@
     }
   }
 
+  // USB reader: the character a key gives on an English keyboard,
+  // whatever the computer's keyboard language. Letters by their key, in
+  // the case the key gave (Shift and Caps Lock both show there); digits
+  // stay digits even with Shift (a reader typing too fast can hold Shift
+  // a moment too long); other Latin characters as typed, and on another
+  // language's keyboard by their key. The card's code has no other symbols.
+  var SYMBOLS = { Minus: ['-', '_'], Slash: ['/', '?'], Period: ['.', '>'], Semicolon: [';', ':'], Equal: ['=', '+'] };
+
+  function keyChar(event) {
+    var code = event.code || '';
+    var key = event.key && event.key.length === 1 ? event.key : '';
+    var latin = /^[ -~]$/.test(key);
+    var match;
+    if ((match = /^Key([A-Z])$/.exec(code))) {
+      var upper = key && key.toLowerCase() !== key.toUpperCase()
+        ? key === key.toUpperCase()
+        : event.shiftKey !== Boolean(event.getModifierState && event.getModifierState('CapsLock'));
+      return upper ? match[1] : match[1].toLowerCase();
+    }
+    if ((match = /^(?:Digit|Numpad)([0-9])$/.exec(code))) {
+      return match[1];
+    }
+    if (latin) {
+      return key;
+    }
+    if (SYMBOLS[code]) {
+      return SYMBOLS[code][event.shiftKey ? 1 : 0];
+    }
+    return null;
+  }
+
+  function startUsb() {
+    var buffer = '';
+    var lastKey = 0;
+    var flushTimer = null;
+    var paused = document.querySelector('[data-paused]');
+    var serialButton = document.querySelector('[data-serial-connect]');
+    var serialStatus = document.querySelector('[data-serial-status]');
+    var serialOn = false;
+
+    function submitCode(code) {
+      code = code.trim();
+      if (code.length < 20) {
+        return;
+      }
+      if (busy) {
+        queue.push(code);
+        return;
+      }
+      send(code);
+    }
+
+    function submit() {
+      clearTimeout(flushTimer);
+      var code = buffer;
+      buffer = '';
+      submitCode(code);
+    }
+
+    document.addEventListener('keydown', function (event) {
+      if (event.ctrlKey || event.altKey || event.metaKey) {
+        return;
+      }
+      var now = Date.now();
+      // A reader types a whole card in a fraction of a second; a pause
+      // means what came before was something else.
+      if (now - lastKey > 400) {
+        buffer = '';
+      }
+      lastKey = now;
+      if (event.key === 'Enter' || event.code === 'Enter' || event.code === 'NumpadEnter') {
+        event.preventDefault();
+        submit();
+        return;
+      }
+      var character = keyChar(event);
+      if (character === null) {
+        return;
+      }
+      event.preventDefault();
+      buffer += character;
+      // Readers set up without Enter: the card ends when the typing stops.
+      clearTimeout(flushTimer);
+      flushTimer = setTimeout(submit, 300);
+    });
+
+    // Typing reaches the page only while it has the focus; a COM reader
+    // needs none.
+    function focusChanged() {
+      paused.hidden = serialOn || document.hasFocus();
+    }
+    window.addEventListener('blur', focusChanged);
+    window.addEventListener('focus', focusChanged);
+    paused.addEventListener('click', function () {
+      window.focus();
+      focusChanged();
+    });
+
+    // The reader as a serial port (COM).
+    function setSerial(on, message) {
+      serialOn = on;
+      serialStatus.textContent = message;
+      serialStatus.hidden = !message;
+      serialStatus.classList.toggle('is-on', on);
+      serialButton.hidden = on;
+      focusChanged();
+    }
+
+    function readPort(port) {
+      var line = '';
+      var lineTimer = null;
+      var decoder = new TextDecoder();
+      var reader;
+      return port.open({ baudRate: 9600 })
+        .catch(function (error) {
+          // Already open (e.g. the reader plugged back in): go on reading.
+          if (!port.readable) {
+            throw error;
+          }
+        })
+        .then(function () {
+          setSerial(true, text.serialOn);
+          reader = port.readable.getReader();
+          function next() {
+            return reader.read().then(function (chunk) {
+              if (chunk.done) {
+                return;
+              }
+              line += decoder.decode(chunk.value, { stream: true });
+              var parts = line.split(/[\r\n]+/);
+              line = parts.pop();
+              parts.forEach(submitCode);
+              // A reader set up without an ending: the card ends when
+              // the characters stop coming.
+              clearTimeout(lineTimer);
+              if (line) {
+                lineTimer = setTimeout(function () {
+                  var rest = line;
+                  line = '';
+                  submitCode(rest);
+                }, 300);
+              }
+              return next();
+            });
+          }
+          return next();
+        })
+        .catch(function () {})
+        .then(function () {
+          if (reader) {
+            reader.releaseLock();
+          }
+          port.close().catch(function () {});
+          setSerial(false, text.serialLost);
+        });
+    }
+
+    // COM readers only in Chrome/Edge on a computer, over https://: say
+    // why there is no button rather than leave it out unexplained.
+    if (!('serial' in navigator)) {
+      serialStatus.textContent = window.isSecureContext ? text.serialBrowser : text.serialInsecure;
+      serialStatus.classList.add('is-note');
+      serialStatus.hidden = false;
+    }
+    else {
+      serialButton.hidden = false;
+      serialButton.addEventListener('click', function () {
+        navigator.serial.requestPort().then(readPort).catch(function () {});
+      });
+      // A reader chosen before: straight on, and again when plugged back in.
+      navigator.serial.getPorts().then(function (ports) {
+        if (ports.length) {
+          readPort(ports[0]);
+        }
+      });
+      navigator.serial.addEventListener('connect', function (event) {
+        if (!serialOn) {
+          readPort(event.target);
+        }
+      });
+    }
+
+    startScreen.hidden = true;
+    beep(true);
+    keepAwake();
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        keepAwake();
+      }
+    });
+    fetch(config.tokenUrl, { credentials: 'same-origin' })
+      .then(function (r) { return r.text(); })
+      .then(function (token) {
+        csrfToken = token;
+        focusChanged();
+      })
+      .catch(function () {
+        showError(text.offline);
+      });
+  }
+
   function start() {
+    if (config.usb) {
+      startUsb();
+      return;
+    }
     if (!window.isSecureContext || !navigator.mediaDevices) {
       showError(text.insecure);
       return;

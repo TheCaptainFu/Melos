@@ -146,7 +146,10 @@ class DayForm extends FormBase {
           . '<a class="gg-members-month-nav__today" href="' . $link($today) . '">' . $this->t('Σήμερα') . '</a>'
         : '<span class="gg-members-month-nav__arrow is-disabled" aria-hidden="true">›</span>')
       . '</div>'
+      . '<span class="gg-attendance-day__scanners">'
       . '<a class="button button--primary gg-attendance-day__scan" href="' . Url::fromRoute('gg_members_attendance.scan')->toString() . '" target="_blank">' . $this->t('Άνοιγμα σαρωτή') . '</a>'
+      . '<a class="button gg-attendance-day__scan" href="' . Url::fromRoute('gg_members_attendance.scan_usb')->toString() . '" target="_blank">' . $this->t('Σαρωτής USB') . '</a>'
+      . '</span>'
       . '</div>'
       . '<div class="gg-members-stats"><div class="gg-members-stat">'
       . '<span class="gg-members-stat__value">' . $count . '</span>'

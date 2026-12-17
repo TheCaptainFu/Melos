@@ -80,6 +80,32 @@ class QrCards {
   }
 
   /**
+   * The member whose code is all but the same as what was scanned: a USB
+   * card reader typing too fast can drop a character, change its case or
+   * hit a wrong key. At most two such slips, and only when exactly one
+   * card is that close — codes are 32 random characters, so two cards
+   * are never near each other.
+   */
+  public function memberIdByNearToken(string $scanned): ?int {
+    $scanned = trim($scanned);
+    // The code is what comes after the link's last slash.
+    $code = strtolower(preg_replace('/[^A-Za-z0-9_-]/', '', substr($scanned, (int) strrpos($scanned, '/'))));
+    if (strlen($code) < 28 || strlen($code) > 36) {
+      return NULL;
+    }
+    $found = NULL;
+    foreach ($this->database->query('SELECT member_id, token FROM {gg_members_qr}') as $row) {
+      if (levenshtein($code, strtolower($row->token)) <= 2) {
+        if ($found !== NULL) {
+          return NULL;
+        }
+        $found = (int) $row->member_id;
+      }
+    }
+    return $found;
+  }
+
+  /**
    * When and where a member's card was last emailed: ['sent' => timestamp,
    * 'sent_to' => address], or NULL if it never was.
    */

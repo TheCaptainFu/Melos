@@ -52,6 +52,14 @@ gg_members_attendance.scan:
   requirements:
     _permission: 'record gg_members attendance+manage gg_members attendance'
 
+# The same, for a USB/Bluetooth card reader instead of the camera.
+gg_members_attendance.scan_usb:
+  path: '/admin/members/attendance/scan/usb'
+  defaults:
+    _controller: '\Drupal\gg_members_attendance\Controller\ScanController::scannerUsb'
+  requirements:
+    _permission: 'record gg_members attendance+manage gg_members attendance'
+
 gg_members_attendance.scan_record:
   path: '/admin/members/attendance/scan/record'
   defaults:
