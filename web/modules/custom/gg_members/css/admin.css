@@ -1140,10 +1140,10 @@ a.gg-members-badge--owes:hover {
   flex: none;
   margin-bottom: 14px;
   padding: 7px 14px;
-  border: 1px solid #c7d2fe;
+  border: 1px solid #c3d4fd;
   border-radius: 999px;
   background: #fff;
-  color: #4338ca;
+  color: #1d4ed8;
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
@@ -1151,12 +1151,12 @@ a.gg-members-badge--owes:hover {
 
 .gg-members-monthly__reset:hover,
 .gg-members-monthly__reset:focus-visible {
-  background: #eef2ff;
+  background: #eff4ff;
 }
 
 .gg-members-monthly__reset.is-active {
-  border-color: #6366f1;
-  background: #6366f1;
+  border-color: #2563eb;
+  background: #2563eb;
   color: #fff;
 }
 
@@ -2369,23 +2369,76 @@ a.gg-members-month-nav__arrow:focus-visible {
   margin-top: 0;
 }
 
-/* The grades as buttons: GUP in one block, DAN in the next. */
+/* The grades as buttons: a small heading, GUP in one block, DAN in the
+   next; not stretched over a wide card. */
 .gg-grade-picker .form-radios,
 .gg-grade-picker.form-radios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(300px, calc((100% - 28px) / 2)), 1fr));
+  gap: 4px 28px;
+  margin: 0;
+}
+
+.gg-grade-picker__grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
 }
 
-.gg-grade-picker .form-item {
+.gg-grade-picker .form-item,
+.gg-grade-picker .form-radios .form-item.form-type--boolean,
+.gm-memberform .gg-grade-picker .form-item.form-type--boolean {
   position: relative;
   margin: 0;
   padding: 0;
 }
 
-.gg-grade-picker .form-item.is-dan:first-of-type,
-.gg-grade-picker .form-item:nth-child(11) {
-  grid-column-start: 1;
+.gg-grade-picker__group {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 6px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: #667085;
+}
+
+.gg-grade-picker__group::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e4e7ec;
+}
+
+/* New member form: "Χωρίς βαθμό" first, a small pill on its own row. */
+.gg-grade-picker .form-item.is-none {
+  grid-column: 1 / -1;
+}
+
+.gg-grade-picker .form-item.is-none label.option {
+  width: fit-content;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: .85rem;
+}
+
+.gg-grade-picker .form-item.is-none:has(input:checked) label.option {
+  background: #eff4ff;
+  border-color: #84adff;
+  color: #1d4ed8;
+  box-shadow: none;
+}
+
+.gg-grade-picker .form-item.is-none:has(input:checked) label.option::before {
+  content: "✓";
+  margin-right: 6px;
+}
+
+.gm-memberform .gg-members-grades .fieldset__wrapper > * {
+  grid-column: 1 / -1;
 }
 
 .gg-grade-picker input[type="radio"] {
@@ -2399,7 +2452,7 @@ a.gg-members-month-nav__arrow:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 42px;
+  height: 40px;
   margin: 0;
   padding: 0 6px;
   border: 1px solid #d0d5dd;
@@ -2460,4 +2513,13 @@ a.gg-members-month-nav__arrow:focus-visible {
 
 .gg-members-grade-list li {
   margin: 0 0 2px;
+}
+
+/* Narrow phones: "10 Gup" stays on one line. */
+@media (max-width: 480px) {
+  .gg-grade-picker label.option {
+    padding: 0 2px;
+    font-size: .8rem;
+    white-space: nowrap;
+  }
 }

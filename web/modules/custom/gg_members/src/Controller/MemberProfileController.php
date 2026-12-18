@@ -49,7 +49,7 @@ class MemberProfileController extends ControllerBase {
           'url' => $file->createFileUrl(),
         ];
       }
-      $documents[] = ['key' => $category, 'label' => $label, 'files' => $files, 'required' => $category === 'doctor_note'];
+      $documents[] = ['label' => $label, 'files' => $files];
       if ($category === 'photo' && $files) {
         $photoUrl = end($files)['url'];
       }
@@ -90,13 +90,6 @@ class MemberProfileController extends ControllerBase {
         'total_paid' => number_format($stats['total_paid'], 2, ',', '.'),
         'payment_count' => $stats['payment_count'],
         'last_payment_date' => $this->formatDate($stats['last_payment_date']),
-        // The latest few, for the Πληρωμές tab.
-        'recent' => array_map(fn(\stdClass $payment) => [
-          'month' => MemberManager::formatMonth($payment->month_covered),
-          'amount' => MemberManager::formatMoney($payment->amount),
-          'date' => $this->formatDate($payment->payment_date),
-          'notes' => $payment->notes,
-        ], array_slice($this->memberManager->getPaymentHistory($member), 0, 5)),
       ],
       '#documents' => $documents,
       '#urls' => [
@@ -106,7 +99,7 @@ class MemberProfileController extends ControllerBase {
         'back' => MemberManager::listUrl($back),
       ],
       '#extra' => [],
-      '#attached' => ['library' => ['gg_members/admin', 'gg_members/ui', 'gg_members/tabs']],
+      '#attached' => ['library' => ['gg_members/admin', 'gg_members/ui']],
       '#cache' => ['max-age' => 0],
     ];
     // Other modules' sections (e.g. the attendance card) go in #extra.

@@ -1,6 +1,7 @@
 <?php
 
 use Drupal\Core\Url;
+use Drupal\Core\Cache\RefinableCacheableDependencyInterface;
 
 /**
  * @file
@@ -94,4 +95,55 @@ function gg_members_theme() {
       ],
     ],
   ];
+}
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * On the program's pages (gg_members and its extras), messages such as
+ * «Η πληρωμή καταχωρήθηκε» show as a card over the page, in Greek, so
+ * nobody misses whether what they did went through.
+ */
+function gg_members_page_attachments(array &$attachments) {
+  $route = (string) \Drupal::routeMatch()->getRouteName();
+  if (str_starts_with($route, 'gg_members')) {
+    $attachments['#attached']['library'][] = 'gg_members/messages';
+  }
+}
+
+/**
+ * Implements hook_preprocess_html().
+ *
+ * A class on the module's pages, for their own look of the page top
+ * (css/header.css).
+ */
+function gg_members_preprocess_html(array &$variables) {
+  if (str_starts_with((string) \Drupal::routeMatch()->getRouteName(), 'gg_members')) {
+    $variables['attributes']['class'][] = 'gm-section';
+  }
+}
+
+/**
+ * Implements hook_menu_local_tasks_alter().
+ *
+ * Inside a member (profile, edit, payments, delete, new member) the module's
+ * tabs stay along the top, with "Μέλη" as the active one.
+ */
+function gg_members_menu_local_tasks_alter(array &$data, string $route_name, RefinableCacheableDependencyInterface &$cacheability) {
+  $memberRoutes = [
+    'gg_members.member_add',
+    'gg_members.member_view',
+    'gg_members.member_edit',
+    'gg_members.member_delete',
+    'gg_members.payments',
+  ];
+  if (!in_array($route_name, $memberRoutes, TRUE) || !empty($data['tabs'][0])) {
+    return;
+  }
+  // The tabs as on the members list, where "Μέλη" is the current one.
+  $tabs = \Drupal::service('plugin.manager.menu.local_task')->getTasksBuild('gg_members.dashboard', $cacheability);
+  if (!empty($tabs[0])) {
+    $data['tabs'][0] = $tabs[0];
+    $cacheability->addCacheContexts(['route']);
+  }
 }

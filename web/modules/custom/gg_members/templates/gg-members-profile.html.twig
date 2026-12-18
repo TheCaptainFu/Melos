@@ -14,12 +14,23 @@
  * - extra: sections from other modules (hook_gg_members_profile_alter()).
  */
 #}
-<div class="gg-members-admin gg-members-profile" lang="el">
-  <div class="gg-members-actions">
-    <a href="{{ urls.back }}" class="button">{{ '← Όλα τα μέλη'|t }}</a>
-    <a href="{{ urls.edit }}" class="button button--primary">{{ 'Επεξεργασία'|t }}</a>
-    <a href="{{ urls.payments }}" class="button">{{ 'Πληρωμές'|t }}</a>
-    <a href="{{ urls.delete }}" class="button button--danger gg-members-profile__delete">{{ 'Διαγραφή'|t }}</a>
+<div class="gg-members-admin gg-members-profile gm gm-oldprofile" lang="el">
+  <div class="gm-topbar">
+    <a href="{{ urls.back }}" class="gm-back">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      {{ 'Όλα τα μέλη'|t }}
+    </a>
+    <div class="gm-topbar__actions">
+      <a href="{{ urls.delete }}" class="gm-btn gm-btn--danger-text">{{ 'Διαγραφή'|t }}</a>
+      <a href="{{ urls.payments }}" class="gm-btn gm-btn--ghost">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.5"/></svg>
+        {{ 'Πληρωμές'|t }}
+      </a>
+      <a href="{{ urls.edit }}" class="gm-btn gm-btn--primary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+        {{ 'Επεξεργασία'|t }}
+      </a>
+    </div>
   </div>
 
   <div class="gg-members-card gg-members-profile__header">
@@ -27,7 +38,7 @@
       {% if member.photo_url %}
         <img src="{{ member.photo_url }}" alt="{{ member.name }}">
       {% else %}
-        <span class="gg-members-profile__initial">{{ member.name|first|upper }}</span>
+        <span class="gm-avatar gm-avatar--{{ member.tone }} gg-members-profile__initial">{{ member.initials }}</span>
       {% endif %}
     </div>
     <div class="gg-members-profile__identity">
@@ -49,7 +60,7 @@
 
   <div class="gg-members-profile__grid">
     <div class="gg-members-card gg-members-profile__section">
-      <h3>{{ 'Στοιχεία'|t }}</h3>
+      <h3 class="gm-sec-title">{{ 'Στοιχεία'|t }}</h3>
       <dl>
         <dt>{{ 'Ημερομηνία γέννησης'|t }}</dt>
         <dd>{{ member.birth_date ?: '-' }}</dd>
@@ -80,7 +91,7 @@
     </div>
 
     <div class="gg-members-card gg-members-profile__section">
-      <h3>{{ 'Κηδεμόνας'|t }}</h3>
+      <h3 class="gm-sec-title">{{ 'Κηδεμόνας'|t }}</h3>
       {% if member.guardian_name or member.guardian_phone %}
         <dl>
           <dt>{{ 'Ονοματεπώνυμο'|t }}</dt>
@@ -94,7 +105,7 @@
     </div>
 
     <div class="gg-members-card gg-members-profile__section">
-      <h3>{{ 'Οικονομικά'|t }}</h3>
+      <h3 class="gm-sec-title">{{ 'Οικονομικά'|t }}</h3>
       <dl>
         <dt>{{ 'Σύνολο πληρωμών'|t }}</dt>
         <dd>{{ finance.total_paid }}€ ({{ finance.payment_count }})</dd>
@@ -114,7 +125,7 @@
     </div>
 
     <div class="gg-members-card gg-members-profile__section">
-      <h3>{{ 'Έγγραφα'|t }}</h3>
+      <h3 class="gm-sec-title">{{ 'Έγγραφα'|t }}</h3>
       <dl>
         {% for document in documents %}
           <dt>{{ document.label }}</dt>
@@ -135,7 +146,7 @@
 
   {% if member.notes %}
     <div class="gg-members-card gg-members-profile__section">
-      <h3>{{ 'Σημειώσεις'|t }}</h3>
+      <h3 class="gm-sec-title">{{ 'Σημειώσεις'|t }}</h3>
       <p class="gg-members-profile__notes">{{ member.notes }}</p>
     </div>
   {% endif %}

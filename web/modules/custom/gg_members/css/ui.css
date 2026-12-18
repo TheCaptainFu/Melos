@@ -1,4 +1,4 @@
-/* GG Members — the new look: the members page and the member's profile.
+/* GG Members — the new look: the members page (the others to follow).
  *
  * Everything is scoped to .gm (a page's wrapper) and uses gm- classes, so
  * the older pages keep admin.css as they are until they get the same look.
@@ -9,7 +9,7 @@
   --gm-text: #344054;
   --gm-muted: #667085;
   --gm-faint: #98a2b3;
-  --gm-line: #eaecf0;
+  --gm-line: #d9dee5;
   --gm-soft: #f9fafb;
   --gm-surface: #fff;
   --gm-brand: #2563eb;
@@ -338,6 +338,7 @@ div.gm-kpi .gm-kpi__hint {
   justify-content: center;
   gap: 8px;
   height: 42px;
+  box-sizing: border-box;
   padding: 0 16px;
   border: 1px solid transparent;
   border-radius: 10px;
@@ -427,7 +428,7 @@ div.gm-kpi .gm-kpi__hint {
 }
 
 .gm-icon-btn:hover {
-  border-color: #d0d5dd;
+  border-color: #98a2b3;
   background: var(--gm-soft);
   color: var(--gm-ink);
 }
@@ -757,13 +758,52 @@ div.gm-kpi .gm-kpi__hint {
 }
 
 /* ---------------------------------------------------------------------
- * Shared bits used by more than one page.
+ * Shared: top bar of a page about one member.
  * ------------------------------------------------------------------- */
-.gm-tag--green { background: var(--gm-green-soft); color: var(--gm-green-ink); }
-.gm-tag--blue { background: var(--gm-brand-soft); color: var(--gm-brand-dark); }
-.gm-tag--violet { background: #f4f3ff; color: #5925dc; }
-.gm-tag--red { background: var(--gm-red-soft); color: var(--gm-red-ink); }
-.gm-tag--plain { background: #f2f4f7; color: var(--gm-text); }
+.gm-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+/* "‹ Όλα τα μέλη": the same quiet bordered button as everywhere else. */
+.gm-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 16px 0 12px;
+  box-sizing: border-box;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--gm-shadow);
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--gm-text);
+  text-decoration: none;
+}
+
+.gm-back svg {
+  width: 18px;
+  height: 18px;
+}
+
+.gm-back:hover,
+.gm-back:focus-visible {
+  background: var(--gm-soft);
+  color: var(--gm-ink);
+  text-decoration: none;
+}
+
+.gm-topbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 
 .gm-btn--danger-text {
   color: var(--gm-red-ink);
@@ -775,50 +815,101 @@ div.gm-kpi .gm-kpi__hint {
   color: var(--gm-red-ink);
 }
 
-.gm-link {
-  font-size: .9rem;
-  font-weight: 600;
-  color: var(--gm-brand);
-  text-decoration: none;
-}
-
-.gm-link:hover,
-.gm-link:focus-visible {
-  color: var(--gm-brand-dark);
-  text-decoration: underline;
-}
-
-.gm-muted-text {
-  margin: 0;
-  color: var(--gm-muted);
-}
-
-.gm-avatar--xl {
-  width: 76px;
-  height: 76px;
-  font-size: 1.6rem;
-}
-
-/* A white card with a title: the building block of the profile. */
-.gm-panel {
-  margin-bottom: 20px;
-  padding: 20px 22px;
+/* ---------------------------------------------------------------------
+ * The member's profile — its usual layout (name on top, the boxes under
+ * it), in the members page's look.
+ * ------------------------------------------------------------------- */
+.gm-oldprofile .gg-members-card {
   border: 1px solid var(--gm-line);
   border-radius: var(--gm-radius);
   background: var(--gm-surface);
   box-shadow: var(--gm-shadow);
 }
 
-.gm-panel__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+.gm-oldprofile .gg-members-profile__header {
+  gap: 20px;
+  margin-bottom: 20px;
+  padding: 22px 24px;
+  background: linear-gradient(180deg, #f8faff 0%, #fff 75%);
 }
 
-.gm .gm-panel__title {
-  margin: 0 0 16px;
+.gm-oldprofile .gg-members-profile__photo {
+  flex: 0 0 84px;
+  width: 84px;
+  height: 84px;
+  background: none;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--gm-line);
+}
+
+.gm-oldprofile .gg-members-profile__initial.gm-avatar {
+  width: 100%;
+  height: 100%;
+  font-size: 1.7rem;
+}
+
+.gm .gm-oldprofile .gg-members-profile__name,
+.gm-oldprofile .gg-members-profile__name {
+  margin: 0 0 10px;
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--gm-ink);
+}
+
+.gm-oldprofile .gg-members-profile__meta {
+  gap: 8px;
+  font-size: .92rem;
+  color: var(--gm-muted);
+}
+
+.gm-oldprofile .gg-members-profile__meta > span:not(.gg-members-badge) {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f2f4f7;
+  font-weight: 600;
+  color: var(--gm-text);
+}
+
+.gm-oldprofile .gg-members-badge {
+  padding: 3px 10px;
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.gm-oldprofile .gg-members-badge--active,
+.gm-oldprofile .gg-members-badge--paid {
+  background: var(--gm-green-soft);
+  color: var(--gm-green-ink);
+}
+
+.gm-oldprofile .gg-members-badge--owes {
+  background: var(--gm-red-soft);
+  color: var(--gm-red-ink);
+  box-shadow: inset 0 0 0 1px #fecdca;
+}
+
+.gm-oldprofile .gg-members-profile__grid {
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.gm-oldprofile .gg-members-profile__section {
+  margin: 0;
+  padding: 20px 22px;
+}
+
+.gm-oldprofile .gg-members-profile > .gg-members-profile__section,
+.gm-oldprofile > .gg-members-card.gg-members-profile__section {
+  margin-bottom: 20px;
+}
+
+.gm .gm-oldprofile .gg-members-profile__section h3.gm-sec-title,
+.gm-oldprofile .gg-members-profile__section h3.gm-sec-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0;
@@ -826,458 +917,94 @@ div.gm-kpi .gm-kpi__hint {
   color: var(--gm-ink);
 }
 
-.gm-panel__head .gm-panel__title {
-  margin: 0;
-}
-
-/* ---------------------------------------------------------------------
- * The member's profile.
- * ------------------------------------------------------------------- */
-.gm-topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.gm-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 10px 8px 4px;
-  border-radius: 8px;
-  font-weight: 600;
-  color: var(--gm-muted);
-  text-decoration: none;
-}
-
-.gm-back svg {
-  width: 18px;
-  height: 18px;
-}
-
-.gm-back:hover,
-.gm-back:focus-visible {
-  background: #f2f4f7;
-  color: var(--gm-ink);
-  text-decoration: none;
-}
-
-.gm-topbar__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-/* Who, and where they stand. */
-.gm-hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 20px;
-  padding: 22px;
-  border: 1px solid var(--gm-line);
-  border-radius: var(--gm-radius);
-  background: linear-gradient(180deg, #f8faff 0%, #fff 70%);
-  box-shadow: var(--gm-shadow);
-}
-
-.gm-hero__who {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  min-width: 0;
-}
-
-.gm-hero__photo {
-  width: 76px;
-  height: 76px;
+.gm-sec-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
   flex: none;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--gm-line);
+  border-radius: 9px;
 }
 
-.gm-hero__text {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
+.gm-sec-icon svg {
+  width: 17px;
+  height: 17px;
 }
 
-.gm .gm-hero__name {
-  margin: 0;
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -.01em;
-  color: var(--gm-ink);
+.gm-sec-icon--blue { background: var(--gm-brand-soft); color: var(--gm-brand-dark); }
+.gm-sec-icon--violet { background: #f4f3ff; color: #5925dc; }
+.gm-sec-icon--green { background: var(--gm-green-soft); color: var(--gm-green-ink); }
+.gm-sec-icon--amber { background: #fffaeb; color: #b54708; }
+.gm-sec-icon--gray { background: #f2f4f7; color: var(--gm-muted); }
+
+/* Label on the left, value on the right, a line between rows. */
+.gm-oldprofile .gg-members-profile__section dl {
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: 0;
+  margin: 0 0 12px;
 }
 
-.gm-hero__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.gm-oldprofile .gg-members-profile__section dt,
+.gm-oldprofile .gg-members-profile__section dd {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--gm-line);
 }
 
-.gm-hero__tags .gm-tag {
-  padding: 3px 10px;
-  font-size: .8rem;
-}
-
-.gm-hero__contact {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-}
-
-.gm-contact {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: .9rem;
-  color: var(--gm-text);
-  text-decoration: none;
-}
-
-.gm-contact svg {
-  width: 15px;
-  height: 15px;
-  color: var(--gm-faint);
-}
-
-.gm-contact:hover,
-.gm-contact:focus-visible {
-  color: var(--gm-brand-dark);
-  text-decoration: none;
-}
-
-.gm-contact__who {
-  font-size: .78rem;
-  color: var(--gm-faint);
-}
-
-/* The balance: red while they owe, green when up to date; opens the
-   payments. */
-.gm-balance {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  min-width: 220px;
-  padding: 16px 20px;
-  border-radius: 12px;
-  text-decoration: none;
-  transition: transform .15s, box-shadow .15s;
-}
-
-.gm-balance:hover,
-.gm-balance:focus-visible {
-  transform: translateY(-1px);
-  box-shadow: var(--gm-shadow-hover);
-  text-decoration: none;
-}
-
-.gm-balance--owes {
-  background: var(--gm-red-soft);
-  box-shadow: inset 0 0 0 1px #fecdca;
-  color: var(--gm-red-ink);
-}
-
-.gm-balance--ok {
-  background: var(--gm-green-soft);
-  box-shadow: inset 0 0 0 1px #abefc6;
-  color: var(--gm-green-ink);
-}
-
-.gm-balance__label {
-  font-size: .8rem;
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  opacity: .8;
-}
-
-.gm-balance__amount {
-  font-size: 1.7rem;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.gm-balance__note {
-  font-size: .85rem;
-  font-weight: 600;
-}
-
-/* Two columns: details on the left, guardian / documents / card on the
-   right. */
-.gm-col {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-width: 0;
-}
-
-.gm-col > .gm-panel,
-.gm .gm-col > .gg-attendance-card.gg-members-card {
-  margin: 0;
-}
-
-.gm-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-/* Details: label above value, two per row. */
-.gm-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 24px;
-  margin: 0;
-}
-
-.gm-facts > div {
-  padding: 10px 0;
-  border-top: 1px solid var(--gm-line);
-}
-
-.gm-facts > div:nth-child(-n+2) {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.gm-facts__wide {
-  grid-column: 1 / -1;
-}
-
-.gm-facts dt {
-  margin: 0 0 3px;
-  font-size: .8rem;
-  font-weight: 600;
+.gm-oldprofile .gg-members-profile__section dt {
+  padding-right: 16px;
+  font-weight: 500;
   color: var(--gm-muted);
 }
 
-.gm-facts dd {
-  margin: 0;
+.gm-oldprofile .gg-members-profile__section dd {
   font-weight: 600;
+  text-align: right;
   color: var(--gm-ink);
-  overflow-wrap: anywhere;
 }
 
-.gm-facts dd a {
+.gm-oldprofile .gg-members-profile__section dt:nth-last-child(2),
+.gm-oldprofile .gg-members-profile__section dd:last-child {
+  border-bottom: 0;
+}
+
+.gm-oldprofile .gg-members-profile__section a {
   color: var(--gm-brand-dark);
+  font-weight: 600;
   text-decoration: none;
 }
 
-.gm-facts dd a:hover {
+.gm-oldprofile .gg-members-profile__section a:hover {
   text-decoration: underline;
 }
 
-/* Money: three numbers side by side. */
-.gm-money {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.gm-money__item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--gm-soft);
-}
-
-.gm-money__label {
-  font-size: .8rem;
-  font-weight: 600;
-  color: var(--gm-muted);
-}
-
-.gm-money__value {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--gm-ink);
-}
-
-.gm-money__value.is-owes {
-  color: var(--gm-red-ink);
-}
-
-.gm-money__value.is-ok {
-  color: var(--gm-green-ink);
-}
-
-.gm-money__note {
-  font-size: .8rem;
-  color: var(--gm-faint);
-}
-
-.gm-months {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 14px;
-}
-
-.gm-months__label {
-  margin-right: 4px;
-  font-size: .85rem;
-  font-weight: 600;
-  color: var(--gm-muted);
-}
-
-.gm-months .gm-tag {
-  padding: 3px 10px;
-  font-size: .8rem;
-}
-
-.gm-notes {
-  margin: 0;
-  line-height: 1.6;
-  white-space: pre-line;
-}
-
-/* Guardian. */
-.gm-person {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.gm-person__icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  flex: none;
-  border-radius: 50%;
-  background: #f2f4f7;
-  color: var(--gm-muted);
-}
-
-.gm-person__icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-.gm-person__text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.gm-person__name {
-  font-weight: 600;
-  color: var(--gm-ink);
-}
-
-.gm-person__phone {
-  font-size: .9rem;
-  color: var(--gm-brand-dark);
-  text-decoration: none;
-}
-
-.gm-person__phone:hover {
-  text-decoration: underline;
-}
-
-/* Documents: one row each — on file (green), missing and needed (red),
-   not uploaded (grey). */
-.gm-files {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0 0 14px;
-  padding: 0;
-  list-style: none;
-}
-
-.gm-file {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  padding: 8px 0;
-}
-
-.gm-file + .gm-file {
-  border-top: 1px solid var(--gm-line);
-}
-
-.gm-file__icon {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  flex: none;
-  border-radius: 8px;
-}
-
-.gm-file__icon svg {
-  width: 16px;
-  height: 16px;
-}
-
-.gm-file.is-ok .gm-file__icon { background: var(--gm-green-soft); color: var(--gm-green-ink); }
-.gm-file.is-missing .gm-file__icon { background: var(--gm-red-soft); color: var(--gm-red); }
-.gm-file.is-none .gm-file__icon { background: #f2f4f7; color: var(--gm-faint); }
-
-.gm-file__text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.gm-file__label {
-  font-weight: 600;
-  color: var(--gm-ink);
-}
-
-.gm-file__link {
+/* A long file name stays on one line. */
+.gm-oldprofile .gg-members-profile__section dd a[target="_blank"] {
+  display: inline-block;
+  max-width: 100%;
   overflow: hidden;
-  font-size: .85rem;
-  white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--gm-brand-dark);
-  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: bottom;
 }
 
-.gm-file__link:hover {
-  text-decoration: underline;
-}
-
-.gm-file__none {
-  font-size: .85rem;
-  color: var(--gm-faint);
-}
-
-.gm-file.is-missing .gm-file__none {
-  font-weight: 600;
+.gm-oldprofile .gg-members-profile__owes {
   color: var(--gm-red-ink);
 }
 
-/* The attendance card (gg_members_attendance), in the same look. */
-.gm .gg-attendance-card.gg-members-card {
-  margin: 0 0 20px;
-  padding: 20px 22px;
-  border: 1px solid var(--gm-line);
-  border-radius: var(--gm-radius);
-  box-shadow: var(--gm-shadow);
+.gm-oldprofile .gg-members-profile__notes {
+  line-height: 1.6;
+}
+
+.gm-oldprofile .gg-members-legend {
+  color: var(--gm-muted);
+}
+
+/* The attendance card (gg_members_attendance) in the same look. */
+.gm-oldprofile .gg-attendance-card.gg-members-card {
   text-align: center;
 }
 
-.gm .gg-attendance-card h3 {
+.gm-oldprofile .gg-attendance-card h3 {
   margin: 0 0 12px;
   font-size: 1rem;
   font-weight: 700;
@@ -1287,692 +1014,469 @@ div.gm-kpi .gm-kpi__hint {
   color: var(--gm-ink);
 }
 
-.gm .gg-attendance-card__summary {
-  margin: 0 0 12px;
+.gm-oldprofile .gg-attendance-card__summary {
   padding: 10px 12px;
   border-radius: 10px;
   background: var(--gm-soft);
 }
 
-.gm .gg-attendance-card__summary a {
-  font-weight: 700;
-  color: var(--gm-brand-dark);
-  text-decoration: none;
-}
-
-.gm .gg-attendance-card__qr {
+.gm-oldprofile .gg-attendance-card__qr {
+  padding: 8px;
   border: 1px solid var(--gm-line);
   border-radius: 12px;
-  padding: 8px;
   background: #fff;
 }
 
-.gm .gg-attendance-card__actions .button,
-.gm .gg-attendance-card .button.gg-attendance-card__send {
+.gm-oldprofile .gg-attendance-card .button {
   border-radius: 10px;
   font-weight: 600;
 }
 
-.gm .gg-attendance-card__actions .button {
-  border: 1px solid #d0d5dd;
-  background: #fff;
+/* The section's link colour (blue) isn't for these buttons. */
+.gm-oldprofile .gg-members-profile__section a.button {
   color: var(--gm-text);
-  box-shadow: var(--gm-shadow);
+  text-decoration: none;
 }
 
-.gm .gg-attendance-card__actions .button:hover {
-  background: var(--gm-soft);
-}
-
-.gm .gg-attendance-card .button.gg-attendance-card__send {
-  border: 0;
+.gm-oldprofile .gg-members-profile__section a.button.button--primary,
+.gm-oldprofile .gg-members-profile__section a.button.button--primary:hover,
+.gm-oldprofile .gg-members-profile__section a.button.button--primary:focus {
+  border-color: transparent;
   background: var(--gm-brand);
   color: #fff;
 }
 
-.gm .gg-attendance-card .button.gg-attendance-card__send:hover {
+.gm-oldprofile .gg-members-profile__section a.button.button--primary:hover {
   background: var(--gm-brand-dark);
 }
 
 /* ---------------------------------------------------------------------
- * The member's profile: a header, then tabs.
+ * New / edit member: the same sections, as cards, fields two by two.
  * ------------------------------------------------------------------- */
-.gm-head {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
+/* "← Όλα τα μέλη" / "Προφίλ μέλους" as quiet buttons. */
+.gm-memberform > .gg-members-actions .button {
+  height: 42px;
+  margin: 0;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--gm-shadow);
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 40px;
+  color: var(--gm-text);
 }
 
-.gm-avatar--lg {
-  width: 64px;
-  height: 64px;
-  font-size: 1.3rem;
-}
-
-.gm-head__photo {
-  width: 64px;
-  height: 64px;
-  flex: none;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.gm-head__text {
-  flex: 1;
-  min-width: 0;
-}
-
-.gm .gm-head__name {
-  margin: 0 0 4px;
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -.01em;
+.gm-memberform > .gg-members-actions .button:hover {
+  background: var(--gm-soft);
   color: var(--gm-ink);
 }
 
-.gm-head__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 0;
-  margin: 0;
-  font-size: .92rem;
-  color: var(--gm-muted);
-}
-
-.gm-head__meta > span + span::before {
-  content: '·';
-  margin: 0 8px;
-  color: var(--gm-faint);
-}
-
-.gm-status {
-  font-weight: 600;
-}
-
-.gm-status.is-active {
-  color: var(--gm-green-ink);
-}
-
-.gm-status.is-inactive {
-  color: var(--gm-muted);
-}
-
-/* The balance, small, on the right: opens the Πληρωμές tab. */
-.gm-owed {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  padding: 8px 14px;
-  border-radius: 10px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.gm-owed:hover,
-.gm-owed:focus-visible {
-  text-decoration: none;
-}
-
-.gm-owed__label {
-  font-size: .75rem;
-  font-weight: 600;
-  letter-spacing: .03em;
-  text-transform: uppercase;
-  opacity: .8;
-}
-
-.gm-owed__amount {
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.gm-owed.is-owes {
-  background: var(--gm-red-soft);
-  color: var(--gm-red-ink);
-}
-
-.gm-owed.is-ok {
-  background: var(--gm-green-soft);
-  color: var(--gm-green-ink);
-}
-
-/* Tabs. */
-.gm-tabs {
+/* Each section a card. */
+.gm-memberform fieldset.gg-members-fieldset {
+  margin: 0 0 20px;
+  padding: 0;
   border: 1px solid var(--gm-line);
   border-radius: var(--gm-radius);
   background: var(--gm-surface);
   box-shadow: var(--gm-shadow);
 }
 
-.gm-tabs__list {
-  display: flex;
-  gap: 4px;
-  padding: 0 12px;
-  border-bottom: 1px solid var(--gm-line);
-  overflow-x: auto;
-  scrollbar-width: none;
+.gm-memberform fieldset.gg-members-fieldset > legend {
+  display: contents;
 }
 
-.gm-tabs__list::-webkit-scrollbar {
-  display: none;
-}
-
-/* Without JavaScript the tabs are just labels; every section shows. */
-.gm-tabs:not(.is-enhanced) .gm-tabs__list {
-  display: none;
-}
-
-.gm .gm-tab {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 14px 12px;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: .95rem;
-  font-weight: 600;
-  color: var(--gm-muted);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.gm .gm-tab:hover {
-  color: var(--gm-ink);
-}
-
-.gm .gm-tab[aria-selected="true"] {
-  color: var(--gm-brand-dark);
-}
-
-.gm .gm-tab[aria-selected="true"]::after {
-  content: '';
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: -1px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--gm-brand);
-}
-
-/* No ring on a click (Claro adds a green one to every button), only for
-   the keyboard. */
-.gm .gm-tab:focus {
-  outline: none;
-  box-shadow: none;
-}
-
-.gm .gm-tab:focus-visible {
-  outline: 2px solid var(--gm-brand);
-  outline-offset: -4px;
-  border-radius: 8px;
-}
-
-.gm-tab__badge {
-  min-width: 20px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  font-size: .72rem;
-  font-weight: 700;
-  line-height: 18px;
-  text-align: center;
-}
-
-.gm-tab__badge.is-red {
-  background: var(--gm-red-soft);
-  color: var(--gm-red-ink);
-}
-
-.gm-tabpanel {
-  padding: 8px 24px 24px;
-}
-
-.gm-tabs:not(.is-enhanced) .gm-tabpanel + .gm-tabpanel {
-  border-top: 1px solid var(--gm-line);
-}
-
-.gm-tabpanel[hidden] {
-  display: none;
-}
-
-.gm-tabpanel__cta {
-  margin-top: 20px;
-}
-
-.gm .gm-subtitle {
-  margin: 24px 0 4px;
-  font-size: .8rem;
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: var(--gm-muted);
-}
-
-/* Label on the left, value on the right, one per line. */
-.gm-rows {
-  margin: 0;
-}
-
-.gm-rows > div {
-  display: grid;
-  grid-template-columns: minmax(140px, 220px) minmax(0, 1fr);
-  gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--gm-line);
-}
-
-.gm-rows > div:last-child {
-  border-bottom: 0;
-}
-
-.gm-rows dt {
-  margin: 0;
-  color: var(--gm-muted);
-}
-
-.gm-rows dd {
-  margin: 0;
-  font-weight: 600;
-  color: var(--gm-ink);
-  overflow-wrap: anywhere;
-}
-
-.gm-rows dd a {
-  color: var(--gm-brand-dark);
-  text-decoration: none;
-}
-
-.gm-rows dd a:hover {
-  text-decoration: underline;
-}
-
-.gm-rows__aside {
-  font-weight: 400;
-  color: var(--gm-muted);
-}
-
-.gm-text-red {
-  color: var(--gm-red-ink);
-}
-
-.gm-text-green {
-  color: var(--gm-green-ink);
-}
-
-/* Recent payments. */
-.gm-lines {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gm-lines li {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  margin: 0;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--gm-line);
-}
-
-.gm-lines li:last-child {
-  border-bottom: 0;
-}
-
-.gm-lines__main {
-  flex: 1;
-  min-width: 0;
-  font-weight: 600;
-  color: var(--gm-ink);
-}
-
-.gm-lines__aside {
-  font-size: .88rem;
-  color: var(--gm-muted);
-}
-
-.gm-lines__amount {
-  min-width: 70px;
-  text-align: right;
-  color: var(--gm-green-ink);
-}
-
-.gm-tabpanel .gm-files {
-  margin-top: 8px;
-}
-
-/* The attendance card inside its tab: no box of its own. */
-.gm .gm-tabpanel .gg-attendance-card.gg-members-card {
-  margin: 0;
-  padding: 16px 0 0;
-  border: 0;
-  box-shadow: none;
-}
-
-.gm .gm-tabpanel .gg-attendance-card h3 {
-  display: none;
-}
-
-/* ---------------------------------------------------------------------
- * Payments.
- * ------------------------------------------------------------------- */
-.gm-hero__sub {
-  font-size: .88rem;
-  color: var(--gm-muted);
-}
-
-.gm-hero__sub--strong {
-  font-weight: 600;
-  color: var(--gm-text);
-}
-
-.gm-hero__facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  margin-top: 2px;
-  font-size: .88rem;
-  color: var(--gm-muted);
-}
-
-.gm-hero__facts strong {
-  color: var(--gm-ink);
-}
-
-.gm-balance__months {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
-}
-
-.gm-balance__months .gm-tag {
-  background: #fff;
-  box-shadow: inset 0 0 0 1px #fecdca;
-}
-
-div.gm-balance:hover {
-  transform: none;
-  box-shadow: inset 0 0 0 1px #fecdca;
-}
-
-div.gm-balance--ok:hover {
-  box-shadow: inset 0 0 0 1px #abefc6;
-}
-
-.gm-columns--payments {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
-
-.gm-columns > .gm-panel {
-  margin: 0;
-}
-
-/* The months as tiles to tick. */
-.gm .gm-pay .form-item {
-  margin-top: 0;
-  margin-bottom: 18px;
-}
-
-.gm .gm-pay .form-item__label,
-.gm .gm-pay label.form-item__label,
-.gm .gm-pay .fieldset__legend {
-  font-size: .88rem;
-  font-weight: 600;
-  color: var(--gm-text);
-}
-
-.gm .gm-pay .form-item__description,
-.gm .gm-pay .fieldset__description {
-  font-size: .82rem;
-  color: var(--gm-muted);
-}
-
-.gm .gm-pay fieldset.form-composite {
-  margin: 0 0 18px;
-  padding: 0;
-  border: 0;
-  box-shadow: none;
-}
-
-.gm .gm-pay fieldset.form-composite > .fieldset__legend {
-  margin-bottom: 8px;
-}
-
-.gm .gm-pay fieldset.form-composite .fieldset__wrapper {
-  margin: 0;
-  padding: 0;
-}
-
-.gm fieldset.gm-picks {
+.gm-memberform fieldset.gg-members-fieldset > legend .fieldset__label {
   display: block;
-  width: 100%;
-}
-
-.gm .gm-picks .form-checkboxes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 10px;
-  margin-bottom: 8px;
-}
-
-.gm .gm-picks .form-item {
-  position: relative;
-  margin: 0;
-  padding: 0;
-}
-
-.gm .gm-picks input[type="checkbox"] {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  margin: 0;
-}
-
-.gm .gm-picks .form-item label.option {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  height: 100%;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 12px 40px 12px 14px;
-  border: 1px solid #d0d5dd;
-  border-radius: 12px;
-  background: var(--gm-surface);
-  cursor: pointer;
-  transition: border-color .15s, background-color .15s, box-shadow .15s;
-}
-
-.gm .gm-picks .form-item label.option:hover {
-  border-color: #84adff;
-}
-
-.gm .gm-picks .form-item:has(input:checked) label.option {
-  border-color: var(--gm-brand);
-  background: var(--gm-brand-soft);
-  box-shadow: 0 0 0 1px var(--gm-brand);
-}
-
-.gm .gm-picks .form-item:has(input:focus-visible) label.option {
-  outline: 2px solid var(--gm-brand);
-  outline-offset: 2px;
-}
-
-.gm-pick__month {
-  font-weight: 600;
-  color: var(--gm-ink);
-}
-
-.gm-pick__amount {
-  font-size: 1.05rem;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--gm-line);
+  font-size: 1.15rem;
   font-weight: 700;
+  letter-spacing: -.01em;
   color: var(--gm-ink);
 }
 
-.gm-pick__note {
-  font-size: .78rem;
-  font-weight: 600;
-  color: var(--gm-muted);
-}
-
-.gm-pick__note.is-late {
-  color: var(--gm-red-ink);
-}
-
-/* Amount and date side by side. */
-.gm-pay__row {
+.gm-memberform fieldset.gg-members-fieldset > .fieldset__wrapper {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 14px;
+  gap: 0 20px;
+  margin: 0;
+  padding: 18px 22px 6px;
 }
 
-.gm .gm-pay input.form-element {
+/* Fields two by two; what spans the card: the name, descriptions, the
+   status switch. */
+.gm-memberform .fieldset__wrapper > .js-form-item-name,
+.gm-memberform .fieldset__wrapper > .js-form-type-checkbox,
+.gm-memberform .fieldset__wrapper > :not(.form-item) {
+  grid-column: 1 / -1;
+}
+
+.gm-memberform .form-item {
+  margin: 0 0 16px;
+}
+
+/* Checkboxes keep Claro's room on the left, inside the card. */
+.gm-memberform .form-item.form-type--boolean {
+  margin-left: 1.6875rem;
+}
+
+/* The QR option is a card of its own: the room goes inside it. */
+.gm-memberform > .js-form-item-gg-members-attendance-send.form-type--boolean {
+  margin-left: 0;
+  padding-left: calc(22px + 1.6875rem);
+}
+
+.gm-memberform .form-item__label {
+  margin-bottom: 6px;
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: #475467;
+}
+
+/* A checkbox's own text (Ενεργό μέλος, Να σταλεί το QR) reads normally. */
+.gm-memberform .form-item__label.option {
+  margin-bottom: 0;
+  font-size: .95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--gm-ink);
+}
+
+/* Required: the label stays quiet, the star says it. */
+.gm-memberform .form-item__label.form-required::after {
+  margin-left: 3px;
+}
+
+.gm-memberform .form-item__description {
+  font-size: .8rem;
+  color: var(--gm-muted);
+}
+
+.gm-memberform input.form-text,
+.gm-memberform input.form-email,
+.gm-memberform input.form-tel,
+.gm-memberform input.form-number,
+.gm-memberform input.form-date,
+.gm-memberform select.form-select,
+.gm-memberform textarea.form-textarea {
   width: 100%;
   max-width: none;
   min-height: 44px;
   box-sizing: border-box;
-  border: 1px solid #d0d5dd;
+  border: 1px solid #cdd3db;
   border-radius: 10px;
+  background-color: var(--gm-soft);
   font-size: 1rem;
+  font-weight: 500;
+  color: var(--gm-ink);
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
 }
 
-.gm .gm-pay input[name="amount"] {
-  font-size: 1.15rem;
-  font-weight: 700;
+.gm-memberform input.form-element:hover,
+.gm-memberform select.form-select:hover,
+.gm-memberform textarea.form-textarea:hover {
+  border-color: #98a2b3;
 }
 
-.gm .gm-pay input.form-element:focus {
+.gm-memberform input.form-element:focus,
+.gm-memberform select.form-select:focus,
+.gm-memberform textarea.form-textarea:focus {
+  background-color: #fff;
   border-color: #84adff;
   outline: none;
   box-shadow: 0 0 0 4px rgba(37, 99, 235, .14);
 }
 
-.gm .gm-pay .form-item--amount .form-item__field-wrapper,
-.gm .gm-pay .js-form-item-amount {
-  position: relative;
+/* Documents: each upload in a dashed box, with our own Greek button. */
+.gm-memberform fieldset[data-drupal-selector="edit-medical"] .form-type--managed-file {
+  padding: 12px 14px;
+  border: 1.5px dashed #d0d5dd;
+  border-radius: 12px;
+  background: var(--gm-soft);
+  transition: border-color .15s, background-color .15s;
 }
 
-.gm .gm-pay .field-suffix {
-  margin-left: 6px;
+.gm-memberform fieldset[data-drupal-selector="edit-medical"] .form-type--managed-file:hover {
+  border-color: #84adff;
+  background: var(--gm-brand-soft);
+}
+
+.gm-memberform fieldset[data-drupal-selector="edit-medical"] > .fieldset__wrapper > * {
+  grid-column: auto;
+}
+
+.gm-memberform fieldset[data-drupal-selector="edit-medical"] > .fieldset__wrapper {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-bottom: 18px;
+}
+
+.gm-memberform fieldset[data-drupal-selector="edit-medical"] .form-item {
+  margin: 0;
+}
+
+.gm-memberform .form-managed-file__main,
+.gg-members-grade-form .form-managed-file__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+/* The browser's own button and "No file chosen" stay hidden (the input
+   still works: our button is its label). */
+.gm-memberform input.gm-file-native,
+.gg-members-grade-form input.gm-file-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gm-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid #d0d5dd;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: var(--gm-shadow);
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--gm-text);
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+
+.gm-file-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.gm-file-btn:hover,
+.gm-file-btn.is-focus {
+  border-color: #84adff;
+  color: var(--gm-brand-dark);
+}
+
+.gm-file-btn.is-focus {
+  outline: 2px solid var(--gm-brand);
+  outline-offset: 2px;
+}
+
+.gm-file-name {
+  font-size: .85rem;
+  color: var(--gm-faint);
+}
+
+.gm-file-name.is-chosen {
+  font-weight: 600;
+  color: var(--gm-ink);
+}
+
+/* Uploaded files: one small card each — icon, name (cut short if long),
+   size, and a quiet delete that turns red on hover. */
+.gm-memberform .form-managed-file .js-form-type-checkbox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 8px 8px 8px 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--gm-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.gm-memberform .form-managed-file .js-form-type-checkbox::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-right: 10px;
+  background: var(--gm-brand);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5h7.5l4 4v13h-11.5z'/%3E%3Cpath d='M13.5 3.5v4.5h4.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 3.5h7.5l4 4v13h-11.5z'/%3E%3Cpath d='M13.5 3.5v4.5h4.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.gm-memberform .form-managed-file .js-form-type-checkbox.form-type--boolean {
+  margin-left: 0;
+}
+
+/* The hidden checkbox (file-delete.js) takes no room (Claro's own rule
+   would keep it in the row). */
+.gm-memberform .form-managed-file input.gg-members-file-checkbox-hidden {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.gm-memberform .form-managed-file .js-form-type-checkbox label.option {
+  margin-left: 0;
+  text-indent: 0;
+}
+
+/* Claro's own file icon space inside the name — ours is already there. */
+.gm-memberform .form-managed-file .js-form-type-checkbox label .file {
+  padding-left: 0;
+  background: none;
+}
+
+.gm-memberform .form-managed-file .js-form-type-checkbox label .file::before {
+  display: none;
+}
+
+.gm-memberform .form-managed-file .js-form-type-checkbox label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-left: 0;
+  overflow: hidden;
+  font-size: .82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--gm-faint);
+}
+
+.gm-memberform .form-managed-file .js-form-type-checkbox label a {
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--gm-ink);
+  text-decoration: none;
+}
+
+.gm-memberform .form-managed-file .js-form-type-checkbox label a:hover {
+  color: var(--gm-brand-dark);
+  text-decoration: underline;
+}
+
+.gm-memberform .gg-members-file-delete {
+  flex: none;
+  margin: 0 0 0 10px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: .8rem;
   font-weight: 600;
   color: var(--gm-muted);
+  cursor: pointer;
 }
 
-.gm .gm-pay .js-form-item-amount input {
-  display: inline-block;
-  width: calc(100% - 22px);
+.gm-memberform .gg-members-file-delete:hover,
+.gm-memberform .gg-members-file-delete:focus-visible {
+  background: var(--gm-red-soft);
+  color: var(--gm-red-ink);
 }
 
-.gm .gm-pay .form-actions {
-  margin: 4px 0 0;
+/* Notes and the QR option as cards too. */
+
+.gm-memberform .js-form-item-notes,
+.gm-memberform > .js-form-item-gg-members-attendance-send {
+  margin: 0 0 20px;
+  padding: 18px 22px;
+  border: 1px solid var(--gm-line);
+  border-radius: var(--gm-radius);
+  background: var(--gm-surface);
+  box-shadow: var(--gm-shadow);
 }
 
-.gm .gm-pay .button.gm-btn--block,
-.gm .gm-btn--block {
-  width: 100%;
+.gm-memberform .js-form-item-notes .form-item__label {
+  display: block;
+  margin: -18px -22px 18px;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--gm-line);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--gm-ink);
+}
+
+/* Save, always within reach at the bottom of the screen. */
+.gm-memberform .form-actions.gm-savebar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 14px 0;
+  background: linear-gradient(rgba(255, 255, 255, 0), #fff 30%);
+}
+
+.gm-memberform .gm-savebar .button--primary {
+  min-width: 220px;
   height: 48px;
   margin: 0;
   border: 0;
   border-radius: 10px;
   background: var(--gm-brand);
-  color: #fff;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, .3);
   font-size: 1rem;
   font-weight: 700;
+  color: #fff;
 }
 
-.gm .gm-pay .button.gm-btn--block:hover,
-.gm .gm-pay .button.gm-btn--block:focus {
+.gm-memberform .gm-savebar .button--primary:hover,
+.gm-memberform .gm-savebar .button--primary:focus {
   background: var(--gm-brand-dark);
   color: #fff;
 }
 
-/* History: one row per payment. */
-.gm .gm-paylist {
-  width: 100%;
-  margin: 0;
-  border-collapse: separate;
-  border-spacing: 0;
-}
-
-.gm .gm-paylist thead th {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--gm-line);
-  background: none;
-  font-size: .75rem;
-  font-weight: 600;
-  letter-spacing: .03em;
-  text-align: left;
-  text-transform: uppercase;
-  color: var(--gm-muted);
-}
-
-.gm .gm-paylist tbody td {
-  height: auto;
-  padding: 10px;
-  border-bottom: 1px solid var(--gm-line);
-  font-size: .92rem;
-  vertical-align: middle;
-}
-
-.gm .gm-paylist tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.gm .gm-paylist tbody tr:hover {
-  background: var(--gm-soft);
-}
-
-.gm-paylist__month {
+/* Wide screens: two columns (js-free masonry) — the person's cards on
+   the left, the club's on the right, each right under the one before. */
+.gm-memberform .gm-formcols {
   display: block;
+}
+
+@media (min-width: 1100px) {
+  .gm-memberform .gm-formcols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 20px;
+    align-items: start;
+  }
+}
+
+/* GUP/DAN box: "+ Προσθήκη" as the usual bordered button, not full width. */
+.gm-memberform .button.gg-members-grade-add {
+  justify-self: start;
+  height: 42px;
+  margin: 0;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--gm-shadow);
+  font-size: .95rem;
   font-weight: 600;
+  line-height: 40px;
+  color: var(--gm-text);
+}
+
+.gm-memberform .button.gg-members-grade-add:hover,
+.gm-memberform .button.gg-members-grade-add:focus {
+  background: var(--gm-soft);
   color: var(--gm-ink);
 }
 
-.gm-paylist__note {
-  display: block;
-  margin-top: 2px;
-  font-size: .8rem;
-  color: var(--gm-faint);
-}
-
-.gm-paylist__amount {
-  font-weight: 700;
-  color: var(--gm-green-ink);
-  white-space: nowrap;
-}
-
-.gm .gm-paylist td:last-child {
-  width: 1%;
-  text-align: right;
-}
-
-.gm .button.gm-remove {
-  margin: 0;
-  padding: 6px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  box-shadow: none;
-  font-size: .82rem;
-  font-weight: 600;
-  color: var(--gm-muted);
-}
-
-.gm .button.gm-remove:hover,
-.gm .button.gm-remove:focus {
-  background: var(--gm-red-soft);
-  color: var(--gm-red-ink);
-}
-
-.gm-history .pager {
-  margin: 12px 0 0;
+.gm-memberform .gg-members-grade-history {
+  border-color: var(--gm-line);
+  border-radius: 10px;
 }
 
 /* ---------------------------------------------------------------------
@@ -2139,37 +1643,7 @@ div.gm-balance--ok:hover {
   }
 }
 
-@media (max-width: 1000px) {
-  .gm-columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 720px) {
-  .gm-hero {
-    padding: 18px;
-  }
-
-  .gm-hero__who {
-    align-items: flex-start;
-  }
-
-  .gm-avatar--xl,
-  .gm-hero__photo {
-    width: 60px;
-    height: 60px;
-    font-size: 1.25rem;
-  }
-
-  .gm .gm-hero__name {
-    font-size: 1.3rem;
-  }
-
-  .gm-balance {
-    width: 100%;
-    min-width: 0;
-  }
-
   .gm-topbar__actions {
     width: 100%;
   }
@@ -2183,128 +1657,660 @@ div.gm-balance--ok:hover {
     flex-basis: 100%;
   }
 
-  .gm-money {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .gm-panel {
+  .gm-oldprofile .gg-members-profile__header {
+    align-items: flex-start;
     padding: 18px;
   }
-}
 
-@media (max-width: 1000px) {
-  .gm-columns--payments {
-    grid-template-columns: minmax(0, 1fr);
+  .gm-oldprofile .gg-members-profile__photo {
+    flex-basis: 60px;
+    width: 60px;
+    height: 60px;
+  }
+
+  .gm-oldprofile .gg-members-profile__name {
+    font-size: 1.3rem;
   }
 }
 
-@media (max-width: 520px) {
-  .gm-pay__row {
+@media (max-width: 900px) {
+  .gm-oldprofile .gg-members-profile__grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .gm .gm-picks .form-checkboxes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  /* History rows as two lines: month and amount, then date and remove. */
-  .gm .gm-paylist thead {
-    display: none;
-  }
-
-  .gm .gm-paylist,
-  .gm .gm-paylist tbody {
-    display: block;
-  }
-
-  .gm .gm-paylist tbody tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 2px 10px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--gm-line);
-  }
-
-  .gm .gm-paylist tbody tr:last-child {
-    border-bottom: 0;
-  }
-
-  .gm .gm-paylist tbody td {
-    display: block;
-    padding: 0;
-    border: 0;
-  }
-
-  .gm .gm-paylist tbody td:nth-child(3) {
-    font-size: .82rem;
-    color: var(--gm-muted);
-  }
-
-  .gm .gm-paylist td:last-child {
-    width: auto;
   }
 }
 
 @media (max-width: 720px) {
-  .gm-head {
-    flex-wrap: wrap;
-  }
-
-  .gm-owed {
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: space-between;
-    width: 100%;
-  }
-
-  .gm-avatar--lg,
-  .gm-head__photo {
-    width: 52px;
-    height: 52px;
-    font-size: 1.05rem;
-  }
-
-  .gm .gm-head__name {
-    font-size: 1.25rem;
-  }
-
-  .gm-tabpanel {
-    padding: 4px 16px 18px;
-  }
-
-  .gm-rows > div {
+  .gm-memberform fieldset.gg-members-fieldset > .fieldset__wrapper,
+  .gm-memberform fieldset[data-drupal-selector="edit-medical"] > .fieldset__wrapper {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
-    padding: 10px 0;
+    padding: 12px 16px 4px;
   }
 
-  .gm-rows dt {
-    font-size: .82rem;
+  .gm-memberform fieldset.gg-members-fieldset > legend .fieldset__label {
+    padding: 14px 16px 12px;
   }
 
-  .gm-lines li {
-    flex-wrap: wrap;
-    gap: 2px 12px;
-  }
-
-  .gm-lines__main {
-    flex-basis: 100%;
-  }
-
-  .gm-lines__amount {
-    margin-left: auto;
+  .gm-memberform .gm-savebar .button--primary {
+    width: 100%;
   }
 }
 
-@media (max-width: 520px) {
-  .gm-tabs__list {
-    padding: 0 4px;
-    gap: 0;
+/* ---------------------------------------------------------------------
+ * Payments: the same page, in the cards and fields of the member form.
+ * ------------------------------------------------------------------- */
+.gm-payform > .gg-members-actions .button {
+  height: 42px;
+  margin: 0;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--gm-shadow);
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 40px;
+  color: var(--gm-text);
+}
+
+.gm-payform > .gg-members-actions .button:hover {
+  background: var(--gm-soft);
+  color: var(--gm-ink);
+}
+
+/* The three figures, as the profile's cards. */
+.gm-payform .gg-members-stats {
+  gap: 16px;
+  margin: 0 0 16px;
+}
+
+.gm-payform .gg-members-stat {
+  padding: 18px 22px;
+  border: 1px solid var(--gm-line);
+  border-radius: var(--gm-radius);
+  background: var(--gm-surface);
+  box-shadow: var(--gm-shadow);
+}
+
+.gm-payform .gg-members-stat__value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--gm-ink);
+}
+
+.gm-payform .gg-members-stat__label {
+  margin-top: 4px;
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-transform: none;
+  color: var(--gm-muted);
+}
+
+.gm-payform .gg-members-legend {
+  margin: 0 0 12px;
+  font-size: .9rem;
+  color: var(--gm-muted);
+}
+
+.gm-payform .gg-members-unpaid-banner {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: .92rem;
+}
+
+/* Each section a card. */
+.gm-payform fieldset.gg-members-fieldset {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 1px solid var(--gm-line);
+  border-radius: var(--gm-radius);
+  background: var(--gm-surface);
+  box-shadow: var(--gm-shadow);
+}
+
+.gm-payform fieldset.gg-members-fieldset > legend {
+  display: contents;
+}
+
+.gm-payform fieldset.gg-members-fieldset > legend .fieldset__label {
+  display: block;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--gm-line);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--gm-ink);
+}
+
+.gm-payform fieldset.gg-members-fieldset > .fieldset__wrapper {
+  margin: 0;
+  padding: 18px 22px 6px;
+}
+
+/* The months, then amount, date, notes and the button one under the
+   other, at a width that suits them. */
+.gm-payform fieldset[data-drupal-selector="edit-payment"] .js-form-item-amount,
+.gm-payform fieldset[data-drupal-selector="edit-payment"] .js-form-item-payment-date,
+.gm-payform fieldset[data-drupal-selector="edit-payment"] .js-form-item-notes {
+  max-width: 420px;
+}
+
+.gm-payform .form-item {
+  margin: 0 0 16px;
+}
+
+.gm-payform .form-item__label {
+  margin-bottom: 6px;
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: #475467;
+}
+
+.gm-payform .form-item__label.form-required::after {
+  margin-left: 3px;
+}
+
+.gm-payform .form-item__description {
+  font-size: .8rem;
+  color: var(--gm-muted);
+}
+
+.gm-payform input.form-text,
+.gm-payform input.form-number,
+.gm-payform input.form-date {
+  width: 100%;
+  max-width: none;
+  height: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid #cdd3db;
+  border-radius: 10px;
+  background-color: var(--gm-soft);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--gm-ink);
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+
+.gm-payform input.form-element:hover {
+  border-color: #98a2b3;
+}
+
+.gm-payform input.form-element:focus {
+  background-color: #fff;
+  border-color: #84adff;
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, .14);
+}
+
+/* The months as tiles to tick. */
+.gm-payform fieldset[data-drupal-selector="edit-months"] {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.gm-payform fieldset[data-drupal-selector="edit-months"] > legend .fieldset__label {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: #475467;
+}
+
+.gm-payform fieldset[data-drupal-selector="edit-months"] > .fieldset__wrapper {
+  margin: 0;
+  padding: 0;
+}
+
+.gm-payform [data-drupal-selector="edit-months"] .form-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 4px 0 8px;
+}
+
+.gm-payform [data-drupal-selector="edit-months"] .form-checkboxes .form-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 170px;
+  margin: 0;
+  padding: 12px 16px 12px 14px;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s, box-shadow .15s;
+}
+
+.gm-payform [data-drupal-selector="edit-months"] .form-checkboxes .form-item:hover {
+  border-color: #84adff;
+}
+
+.gm-payform [data-drupal-selector="edit-months"] .form-checkboxes .form-item:has(input:checked) {
+  border-color: var(--gm-brand);
+  background: var(--gm-brand-soft);
+  box-shadow: 0 0 0 1px var(--gm-brand);
+}
+
+.gm-payform [data-drupal-selector="edit-months"] .form-checkboxes .form-checkbox {
+  position: static;
+  top: auto;
+  flex: none;
+  align-self: center;
+  margin: 0 10px 0 0;
+  transform: none;
+}
+
+.gm-payform [data-drupal-selector="edit-months"] .form-checkboxes label.option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.gm-payform .gm-month__name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gm-ink);
+}
+
+.gm-payform .gm-month__amount {
+  font-size: .88rem;
+  font-weight: 500;
+  color: var(--gm-muted);
+}
+
+.gm-payform .gm-month__note.is-late {
+  font-weight: 600;
+  color: var(--gm-red-ink);
+}
+
+/* The whole tile ticks the box. */
+.gm-payform [data-drupal-selector="edit-months"] .form-checkboxes label.option::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* The save button inside the card. */
+.gm-payform fieldset[data-drupal-selector="edit-payment"] .form-actions {
+  margin: 0 0 16px;
+}
+
+.gm-payform fieldset[data-drupal-selector="edit-payment"] .form-actions .button--primary {
+  min-width: 0;
+  height: 44px;
+  padding: 0 22px;
+}
+
+.gm-payform .form-actions .button--primary {
+  min-width: 220px;
+  height: 48px;
+  margin: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--gm-brand);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, .3);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.gm-payform .form-actions .button--primary:hover,
+.gm-payform .form-actions .button--primary:focus {
+  background: var(--gm-brand-dark);
+  color: #fff;
+}
+
+/* History: a quiet table, removal as red text. */
+.gm-payform .gg-members-table-scroll {
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.gm-payform .gg-members-table {
+  margin: 0;
+}
+
+.gm-payform .gg-members-table thead th {
+  background: var(--gm-soft);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--gm-muted);
+}
+
+.gm-payform .gg-members-table td {
+  height: auto;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  font-size: .95rem;
+  color: var(--gm-text);
+}
+
+.gm-payform .gg-members-table td:first-child {
+  font-weight: 600;
+  color: var(--gm-ink);
+}
+
+.gm-payform .gg-members-table td:last-child {
+  text-align: right;
+}
+
+.gm-payform .button.gm-remove {
+  margin: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--gm-red-ink);
+}
+
+.gm-payform .button.gm-remove:hover,
+.gm-payform .button.gm-remove:focus-visible {
+  background: var(--gm-red-soft);
+  color: var(--gm-red-ink);
+}
+
+.gm-payform .pager {
+  margin: 12px 0 10px;
+}
+
+@media (max-width: 720px) {
+  .gm-payform .form-actions .button--primary {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Settings (Ρυθμίσεις): cards like the member form, club + classes side by
+   side on wide screens.
+   ========================================================================== */
+
+.gm-settingsform > * {
+  margin: 0 0 20px;
+}
+
+.gm-settingsform .gg-members-settings-section {
+  padding: 0 22px 22px;
+  border: 1px solid #d9dee5;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+}
+
+.gm-settingsform .gg-members-settings-section__header {
+  margin: 0 -22px 18px;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid #eaecf0;
+}
+
+.gm-settingsform .gg-members-settings-section__header h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #101828;
+}
+
+.gm-settingsform .gg-members-settings-section__header p {
+  margin: 0;
+  font-size: .85rem;
+  line-height: 1.5;
+  color: #667085;
+}
+
+/* Club: the logo as it shows, small, next to a note. */
+.gm-settings-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px dashed #d0d5dd;
+  border-radius: 12px;
+  background: #f9fafb;
+  font-size: .85rem;
+  color: #667085;
+}
+
+.gm-settings-brand img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.gm-settingsform .form-managed-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.gm-settingsform .form-managed-file .file {
+  font-size: .9rem;
+}
+
+.gm-settingsform .form-managed-file .button {
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid #fecdca;
+  border-radius: 8px;
+  background: #fff;
+  color: #b42318;
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.gm-settingsform .form-managed-file .button:hover {
+  background: #fef3f2;
+}
+
+/* Classes: the table across the card. */
+.gm-settingsform table.gg-members-class-table {
+  width: 100%;
+  max-width: none;
+}
+
+.gm-settingsform .gg-members-class-table td:first-child input.form-text {
+  width: 100%;
+}
+
+.gm-settingsform .js-form-item-new-class input.form-text {
+  width: 100%;
+  max-width: none;
+}
+
+/* Months: the "different per class" fold, quieter. */
+.gm-settingsform details {
+  margin-top: 16px;
+  border: 1px solid #e4e7ec;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.gm-settingsform details > summary {
+  border-radius: 12px;
+}
+
+/* Recurring expenses: an outlined "add" and quiet row buttons. */
+.gm-settingsform .gg-members-recurring-buttons .button {
+  margin: 4px 0 0;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid #c3d4fd;
+  border-radius: 10px;
+  background: #fff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.gm-settingsform .gg-members-recurring-buttons .button:hover {
+  background: #eff4ff;
+}
+
+.gm-settingsform .gg-members-row-actions a,
+.gm-settingsform .gg-members-row-actions .button {
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  color: #344054;
+  font-size: .8rem;
+  font-weight: 600;
+  box-shadow: none;
+  text-decoration: none;
+}
+
+.gm-settingsform .gg-members-row-actions a:hover {
+  background: #f2f4f7;
+}
+
+.gm-settingsform .gg-members-row-actions .gg-members-expense-delete {
+  border-color: #fecdca;
+  color: #b42318;
+}
+
+.gm-settingsform .gg-members-row-actions .gg-members-expense-delete:hover {
+  background: #fef3f2;
+}
+
+.gm-settingsform > .form-actions {
+  margin-top: 4px;
+}
+
+@media (max-width: 600px) {
+  .gm-settingsform .gg-members-settings-section {
+    padding: 0 14px 16px;
   }
 
-  .gm .gm-tab {
-    padding: 13px 9px;
-    font-size: .9rem;
+  .gm-settingsform .gg-members-settings-section__header {
+    margin: 0 -14px 14px;
+    padding: 14px 14px 12px;
   }
+
+  /* Classes: room for the name. */
+  .gm-settingsform .gg-members-class-table th,
+  .gm-settingsform .gg-members-class-table td {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .gm-settingsform .gg-members-class-table .gg-members-class-count {
+    white-space: nowrap;
+  }
+
+  /* Recurring expenses: each one a small card instead of a wide row. */
+  .gm-settingsform .gg-members-recurring-table,
+  .gm-settingsform .gg-members-recurring-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .gm-settingsform .gg-members-recurring-table thead {
+    display: none;
+  }
+
+  .gm-settingsform .gg-members-recurring-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eaecf0;
+  }
+
+  .gm-settingsform .gg-members-recurring-table td {
+    display: block;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* Name and amount on top, then the category, when, the buttons. */
+  .gm-settingsform .gg-members-recurring-table td:nth-child(1) {
+    grid-area: 1 / 1;
+  }
+
+  .gm-settingsform .gg-members-recurring-table td:nth-child(3) {
+    grid-area: 1 / 2;
+    text-align: right;
+  }
+
+  .gm-settingsform .gg-members-recurring-table td:nth-child(2) {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .gm-settingsform .gg-members-recurring-table td:nth-child(4) {
+    grid-area: 3 / 1 / 4 / -1;
+  }
+
+  .gm-settingsform .gg-members-recurring-table td:nth-child(5) {
+    grid-area: 4 / 1 / 5 / -1;
+  }
+
+  /* Classes: the members count makes way for the name on a phone. */
+  .gm-settingsform .gg-members-class-table th:nth-child(2),
+  .gm-settingsform .gg-members-class-table td:nth-child(2) {
+    display: none;
+  }
+
+  .gm-settingsform .gg-members-recurring-table .gg-members-row-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* Months: the chips in even rows across the card. */
+.gm-settingsform .gg-members-month-chips .form-checkboxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 880px;
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .gm-settingsform .gg-members-month-chips .form-checkboxes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.gm-settingsform .gg-members-month-chips .form-checkboxes .form-item,
+.gm-settingsform .gg-members-month-chips .form-checkboxes .form-item.form-type--boolean {
+  margin: 0;
+  min-width: 0;
+}
+
+.gm-settingsform .gg-members-month-chips .form-checkboxes label.option {
+  box-sizing: border-box;
+  font-size: .875rem;
+}
+
+.gm-settingsform .gg-members-month-chips .form-checkboxes label.option {
+  width: 100%;
+  margin: 0;
+}
+
+/* The grade pop-up's upload button: the arrow drawn like on the member form. */
+.gg-members-grade-form .gm-file-btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

@@ -40,6 +40,11 @@ class SettingsForm extends ConfigFormBase {
     $form['#attributes']['class'][] = 'gg-members-settings';
     $form['#attributes']['lang'] = 'el';
     $form['#attached']['library'][] = 'gg_members/admin';
+    // The redesign's look: the member form's fields and buttons.
+    $form['#attributes']['class'][] = 'gm';
+    $form['#attributes']['class'][] = 'gm-memberform';
+    $form['#attributes']['class'][] = 'gm-settingsform';
+    $form['#attached']['library'][] = 'gg_members/ui';
 
     // 1. The classes: rename, reorder, add, remove (empty ones only).
     $this->buildClasses($form);
@@ -103,6 +108,7 @@ class SettingsForm extends ConfigFormBase {
 
     $form = parent::buildForm($form, $form_state);
     $form['actions']['#attributes']['class'][] = 'gg-members-settings-actions';
+    $form['actions']['#attributes']['class'][] = 'gm-savebar';
     $form['actions']['submit']['#value'] = $this->t('Αποθήκευση ρυθμίσεων');
     // Removing a class that has members: say what happens, once.
     $form['actions']['submit']['#attributes']['onclick'] = 'var n=0;document.querySelectorAll("input[data-members]:checked").forEach(function(c){n+=+c.getAttribute("data-members")});'
@@ -249,6 +255,7 @@ class SettingsForm extends ConfigFormBase {
       '#type' => 'container',
       '#attributes' => ['class' => ['gg-members-card', 'gg-members-settings-section']],
       'header' => [
+        '#weight' => -100,
         '#markup' => Markup::create('<div class="gg-members-settings-section__header">'
           . '<h2>' . Html::escape($title) . '</h2><p>' . Html::escape($text) . '</p></div>'),
       ],
