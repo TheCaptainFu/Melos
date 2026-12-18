@@ -63,6 +63,8 @@ class MemberProfileController extends ControllerBase {
       '#theme' => 'gg_members_profile',
       '#member' => [
         'name' => $record->name,
+        'initials' => MemberManager::initials((string) $record->name),
+        'tone' => MemberManager::tone((string) $record->name),
         'class_name' => $this->className((int) $record->class_tid),
         'status' => (bool) $record->status,
         'age' => $this->age($record->birth_date),
@@ -97,7 +99,7 @@ class MemberProfileController extends ControllerBase {
         'back' => MemberManager::listUrl($back),
       ],
       '#extra' => [],
-      '#attached' => ['library' => ['gg_members/admin']],
+      '#attached' => ['library' => ['gg_members/admin', 'gg_members/ui']],
       '#cache' => ['max-age' => 0],
     ];
     // Other modules' sections (e.g. the attendance card) go in #extra.

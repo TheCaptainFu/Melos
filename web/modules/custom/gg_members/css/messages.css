@@ -1,0 +1,174 @@
+/**
+ * @file
+ * Messages on the program's pages: a card over the page, top centre —
+ * green «Έγινε!», red for errors, amber for warnings (js/messages.js adds
+ * the Greek title and the close button, and hides «Έγινε!» after a while).
+ */
+.messages-list[data-drupal-messages] {
+  position: fixed;
+  top: calc(var(--drupal-displace-offset-top, 0px) + 16px);
+  left: 50%;
+  z-index: 1000;
+  width: min(560px, calc(100vw - 32px));
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.messages-list[data-drupal-messages]:empty {
+  display: none;
+}
+
+.messages-list[data-drupal-messages] .messages-list__wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+
+.messages-list[data-drupal-messages] .messages {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 2px 14px;
+  margin: 0;
+  padding: 16px 16px 16px 18px;
+  border: 1px solid #eaecf0;
+  border-left: 0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(16, 24, 40, .18), 0 2px 6px rgba(16, 24, 40, .08);
+  color: #344054;
+  pointer-events: auto;
+  animation: gm-message-in .35s cubic-bezier(.2, .9, .3, 1.2);
+}
+
+.messages-list[data-drupal-messages] .messages.is-leaving {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity .3s, transform .3s;
+}
+
+@keyframes gm-message-in {
+  from { opacity: 0; transform: translateY(-14px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .messages-list[data-drupal-messages] .messages {
+    animation: none;
+  }
+}
+
+/* The round icon: ✓ green, ✕ red, ! amber. */
+.messages-list[data-drupal-messages] .messages::before {
+  content: '';
+  grid-row: 1 / span 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ecfdf3 center / 20px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23039855' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+
+.messages-list[data-drupal-messages] .messages--error::before {
+  background-color: #fef3f2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d92d20' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E");
+}
+
+.messages-list[data-drupal-messages] .messages--warning::before {
+  background-color: #fffaeb;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dc6803' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 6v8M12 18.5v.01'/%3E%3C/svg%3E");
+}
+
+/* A coloured line down the left side. */
+.messages-list[data-drupal-messages] .messages::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: #12b76a;
+}
+
+.messages-list[data-drupal-messages] .messages--error::after {
+  background: #f04438;
+}
+
+.messages-list[data-drupal-messages] .messages--warning::after {
+  background: #f79009;
+}
+
+.messages-list[data-drupal-messages] .messages__header {
+  display: block;
+  grid-column: 2;
+  margin: 0;
+  padding: 0;
+}
+
+.messages-list[data-drupal-messages] .messages__header::before,
+.messages-list[data-drupal-messages] .messages__title::before {
+  display: none;
+}
+
+.messages-list[data-drupal-messages] .messages__header {
+  background: none;
+}
+
+.messages-list[data-drupal-messages] .messages__title {
+  margin: 0;
+  padding: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #101828;
+}
+
+.messages-list[data-drupal-messages] .messages__content {
+  grid-column: 2;
+  margin: 0;
+  padding: 0;
+  font-size: .95rem;
+  line-height: 1.5;
+  color: #475467;
+}
+
+.messages-list[data-drupal-messages] .messages__content a {
+  color: #1d4ed8;
+}
+
+.messages-list[data-drupal-messages] .messages__item + .messages__item {
+  margin-top: 4px;
+}
+
+.messages-list[data-drupal-messages] .messages__close {
+  grid-column: 3;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: -4px -4px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #98a2b3;
+  cursor: pointer;
+}
+
+.messages-list[data-drupal-messages] .messages__close:hover,
+.messages-list[data-drupal-messages] .messages__close:focus-visible {
+  background: #f2f4f7;
+  color: #344054;
+}
+
+.messages-list[data-drupal-messages] .messages__close svg {
+  width: 16px;
+  height: 16px;
+}

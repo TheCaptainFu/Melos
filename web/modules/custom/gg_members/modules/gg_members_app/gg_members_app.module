@@ -5,7 +5,9 @@
  * Program only: the members program without the club's public website.
  */
 
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Markup;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 
@@ -108,6 +110,37 @@ function gg_members_app_is_login_page(): bool {
 }
 
 /**
+ * A page of the members program (not the door's own full-screen pages).
+ */
+function gg_members_app_is_program_page(): bool {
+  $route = (string) \Drupal::routeMatch()->getRouteName();
+  // The door's and the member's card pages have their own look.
+  if (in_array($route, ['gg_members_attendance.card', 'gg_members_attendance.card_qr', 'gg_members_attendance.checkin', 'gg_members_attendance.print'], TRUE)
+    || str_starts_with($route, 'gg_members_attendance.scan')
+    || str_starts_with($route, 'gg_members_attendance.door')) {
+    return FALSE;
+  }
+  return str_starts_with($route, 'gg_members') && \Drupal::currentUser()->isAuthenticated();
+}
+
+/**
+ * A section's own page, which its tab already names (Μέλη, Στατιστικά, …).
+ */
+function gg_members_app_is_section_page(): bool {
+  return in_array(\Drupal::routeMatch()->getRouteName(), [
+    'gg_members.dashboard',
+    'gg_members.settings',
+    'gg_members.stats',
+    'gg_members.stats_expenses',
+    'gg_members.stats_profit',
+    'gg_members.expenses',
+    'gg_members_attendance.today',
+    'gg_members_attendance.month',
+    'gg_members_attendance.cards',
+  ], TRUE);
+}
+
+/**
  * Implements hook_theme_suggestions_HOOK_alter() for page.
  */
 function gg_members_app_theme_suggestions_page_alter(array &$suggestions) {
@@ -120,6 +153,26 @@ function gg_members_app_theme_suggestions_page_alter(array &$suggestions) {
  * Implements hook_preprocess_HOOK() for page.
  */
 function gg_members_app_preprocess_page(array &$variables) {
+  // On the program's pages the top shows the club (see page_title below):
+  // a page inside a section (a member, their payments, …) gets its own
+  // title over the content instead.
+  if (gg_members_app_is_program_page() && !gg_members_app_is_section_page()) {
+    $request = \Drupal::request();
+    $route = \Drupal::routeMatch()->getRouteObject();
+    $title = $route ? \Drupal::service('title_resolver')->getTitle($request, $route) : NULL;
+    if (is_array($title)) {
+      $title = \Drupal::service('renderer')->renderInIsolation($title);
+    }
+    if ((string) $title !== '') {
+      $variables['page']['content'] = ['gm_page_heading' => [
+        '#type' => 'html_tag',
+        '#tag' => 'h2',
+        '#value' => Html::escape(strip_tags((string) $title)),
+        '#attributes' => ['class' => ['gm-page-heading']],
+        '#weight' => -1000,
+      ]] + ($variables['page']['content'] ?? []);
+    }
+  }
   if (!gg_members_app_is_login_page()) {
     return;
   }
@@ -175,6 +228,19 @@ function gg_members_app_metatags_alter(array &$metatags, array &$context) {
  * Implements hook_preprocess_HOOK() for page_title.
  */
 function gg_members_app_preprocess_page_title(array &$variables) {
+  // The program's pages: the club's logo and name at the top, the tabs
+  // under it.
+  if (gg_members_app_is_program_page()) {
+    $club = (string) \Drupal::config('system.site')->get('name');
+    $logo = gg_members_app_logo_url();
+    $mark = $logo
+      ? '<img class="gm-brand__logo" src="' . Html::escape($logo) . '" alt="">'
+      : '<span class="gm-brand__mark" aria-hidden="true">' . Html::escape(mb_strtoupper(mb_substr($club, 0, 1))) . '</span>';
+    $variables['title'] = Markup::create('<span class="gm-brand">' . $mark . '<span class="gm-brand__name">' . Html::escape($club) . '</span></span>');
+    $variables['#cache']['tags'][] = 'config:system.site';
+    $variables['#cache']['tags'][] = 'config:gg_members_app.settings';
+    return;
+  }
   $titles = [
     'user.login' => t('Σύνδεση'),
     'user.pass' => t('Ξέχασα τον κωδικό μου'),
@@ -308,7 +374,7 @@ function gg_members_app_form_gg_members_settings_form_alter(array &$form, FormSt
   $logo = (int) \Drupal::config('gg_members_app.settings')->get('logo');
   $form['gg_members_app'] = \Drupal\gg_members\Form\SettingsForm::section(
     t('Στοιχεία συλλόγου'),
-    t('Το όνομα φαίνεται παντού: σύνδεση, σαρωτής, κάρτες και email των μελών. Το λογότυπο φαίνεται στη σελίδα σύνδεσης.')
+    t('Το όνομα φαίνεται παντού: πάνω από τα tabs, στη σύνδεση, στον σαρωτή, στις κάρτες και στα email των μελών. Το λογότυπο φαίνεται πάνω από τα tabs και στη σύνδεση.')
   ) + ['#weight' => -50];
   $form['gg_members_app']['gg_members_app_name'] = [
     '#type' => 'textfield',
@@ -327,8 +393,31 @@ function gg_members_app_form_gg_members_settings_form_alter(array &$form, FormSt
       'FileSizeLimit' => ['fileLimit' => 2 * 1024 * 1024],
     ],
     '#default_value' => $logo ? [$logo] : [],
+    '#after_build' => ['gg_members_app_logo_buttons'],
+  ];
+  // The logo as it shows, next to the name.
+  $url = gg_members_app_logo_url();
+  $club = (string) \Drupal::config('system.site')->get('name');
+  $form['gg_members_app']['gg_members_app_preview'] = [
+    '#markup' => \Drupal\Core\Render\Markup::create('<div class="gm-settings-brand">'
+      . ($url ? '<img src="' . \Drupal\Component\Utility\Html::escape($url) . '" alt="">' : '<span class="gm-brand__mark">' . \Drupal\Component\Utility\Html::escape(mb_strtoupper(mb_substr($club, 0, 1))) . '</span>')
+      . '<span>' . t('Έτσι φαίνεται πάνω από τα tabs') . '</span></div>'),
+    '#weight' => -5,
   ];
   $form['#submit'][] = 'gg_members_app_settings_submit';
+}
+
+/**
+ * The logo field's buttons in Greek.
+ */
+function gg_members_app_logo_buttons(array $element, FormStateInterface $form_state): array {
+  if (isset($element['remove_button'])) {
+    $element['remove_button']['#value'] = t('Αφαίρεση');
+  }
+  if (isset($element['upload_button'])) {
+    $element['upload_button']['#value'] = t('Μεταφόρτωση');
+  }
+  return $element;
 }
 
 /**

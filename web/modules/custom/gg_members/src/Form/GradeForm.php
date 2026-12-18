@@ -37,6 +37,8 @@ class GradeForm extends FormBase {
     $form['#suffix'] = '</div>';
     $form['#attributes']['class'][] = 'gg-members-grade-form';
     $form['#attached']['library'][] = 'gg_members/admin';
+    // The Greek "Επιλογή αρχείου" button (js/file-input.js).
+    $form['#attached']['library'][] = 'gg_members/ui';
     $form['member_id'] = ['#type' => 'value', '#value' => $member];
     $form['messages'] = ['#type' => 'status_messages', '#weight' => -10];
 
@@ -55,6 +57,12 @@ class GradeForm extends FormBase {
     foreach (array_keys($dans) as $dan) {
       $form['grade'][$dan]['#wrapper_attributes']['class'][] = 'is-dan';
     }
+    // Two blocks with a small heading each, GUP and DAN, side by side
+    // where they fit.
+    $form['grade']['10 Gup']['#prefix'] = '<div class="gg-grade-picker__block"><div class="gg-grade-picker__group">GUP</div><div class="gg-grade-picker__grid">';
+    $form['grade']['1 Gup']['#suffix'] = '</div></div>';
+    $form['grade']['1 Dan']['#prefix'] = '<div class="gg-grade-picker__block"><div class="gg-grade-picker__group">DAN</div><div class="gg-grade-picker__grid">';
+    $form['grade']['9 Dan']['#suffix'] = '</div></div>';
     // A grade they already have can't be picked again.
     foreach ($this->memberManager->getGrades($member) as $had) {
       if (isset($form['grade']['#options'][$had->grade])) {

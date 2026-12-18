@@ -5,6 +5,7 @@ namespace Drupal\gg_members\Form;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Markup;
 use Drupal\gg_members\MemberManager;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -42,7 +43,10 @@ class PaymentForm extends FormBase {
     $this->member = $record;
 
     $form['#attributes']['class'][] = 'gg-members-admin';
+    $form['#attributes']['class'][] = 'gm';
+    $form['#attributes']['class'][] = 'gm-payform';
     $form['#attached']['library'][] = 'gg_members/admin';
+    $form['#attached']['library'][] = 'gg_members/ui';
 
     $form['back'] = MemberManager::backLinks($member);
 
@@ -106,25 +110,33 @@ class PaymentForm extends FormBase {
     $form['#attributes']['class'][] = 'gg-members-payment-form';
     $form['#attached']['library'][] = 'gg_members/payment_form';
 
+    // Each month a card: the month, what's left on it, and a word when
+    // it's late or partly paid.
+    $currentMonth = (new \DateTimeImmutable('first day of this month'))->format('Y-m');
     $options = [];
     foreach ($payableMonths as $month => $entry) {
-      $options[$month] = $entry['paid'] > 0
-        ? $this->t('@month — @remaining€ (υπόλοιπο από @due€)', [
-          '@month' => MemberManager::formatMonth($month),
-          '@remaining' => MemberManager::formatMoney($entry['remaining']),
-          '@due' => MemberManager::formatMoney($entry['due']),
-        ])
-        : $this->t('@month — @remaining€', [
-          '@month' => MemberManager::formatMonth($month),
-          '@remaining' => MemberManager::formatMoney($entry['remaining']),
-        ]);
+      $note = '';
+      $late = FALSE;
+      if ($entry['paid'] > 0) {
+        $note = (string) $this->t('υπόλοιπο από @due€', ['@due' => MemberManager::formatMoney($entry['due'])]);
+      }
+      elseif ($month < $currentMonth) {
+        $note = (string) $this->t('καθυστερεί');
+        $late = TRUE;
+      }
+      $options[$month] = Markup::create(
+        '<span class="gm-month__name">' . Html::escape(MemberManager::formatMonth($month)) . '</span>'
+        . '<span class="gm-month__amount">' . Html::escape(MemberManager::formatMoney($entry['remaining'])) . '€'
+        . ($note !== '' ? ' <span class="gm-month__note' . ($late ? ' is-late' : '') . '">· ' . Html::escape($note) . '</span>' : '')
+        . '</span>'
+      );
     }
     $firstMonth = array_key_first($payableMonths);
 
     $form['payment']['months'] = [
       '#type' => 'checkboxes',
       '#title' => $this->t('Μήνες'),
-      '#description' => $this->t('Τσέκαρε έναν ή περισσότερους μήνες. Το ποσό μοιράζεται ξεκινώντας από τον παλαιότερο· αν δεν φτάνει για όλους, ο τελευταίος μένει με υπόλοιπο.'),
+      '#description' => $this->t('Διάλεξε έναν ή περισσότερους μήνες· το ποσό συμπληρώνεται μόνο του. Για μερική πληρωμή βάλε μικρότερο ποσό — ο τελευταίος μήνας μένει με υπόλοιπο.'),
       '#options' => $options,
       '#default_value' => [$firstMonth],
       '#required' => TRUE,
@@ -137,9 +149,10 @@ class PaymentForm extends FormBase {
     $form['payment']['amount'] = [
       '#type' => 'number',
       '#title' => $this->t('Ποσό (€)'),
-      '#description' => $this->t('Συμπληρώνεται μόνο του με το υπόλοιπο των μηνών που τσέκαρες. Βάλε μικρότερο ποσό για μερική πληρωμή.'),
       '#step' => 0.01,
-      '#min' => 0.01,
+      // The browser's own check; the server's is validateForm(), in Greek
+      // (#min would answer in Drupal's English).
+      '#attributes' => ['min' => '0.01'],
       '#required' => TRUE,
       '#default_value' => number_format($payableMonths[$firstMonth]['remaining'], 2, '.', ''),
     ];
@@ -155,10 +168,12 @@ class PaymentForm extends FormBase {
       '#maxlength' => 255,
     ];
 
-    $form['actions'] = ['#type' => 'actions'];
-    $form['actions']['submit'] = [
+    // In the payment's own card, not below the history.
+    $form['payment']['actions'] = ['#type' => 'actions'];
+    $form['payment']['actions']['submit'] = [
       '#type' => 'submit',
-      '#value' => $this->t('Καταχώρηση'),
+      '#value' => $this->t('Καταχώρηση πληρωμής'),
+      '#button_type' => 'primary',
     ];
 
     $this->buildHistory($form, $member);
@@ -171,7 +186,7 @@ class PaymentForm extends FormBase {
    * roster-wide one, scoped to just this member).
    */
   protected function buildStatsMarkup(array $stats): string {
-    $lastPayment = $stats['last_payment_date'] ?: (string) $this->t('Καμία ακόμα');
+    $lastPayment = $stats['last_payment_date'] ? self::dmy($stats['last_payment_date']) : (string) $this->t('Καμία ακόμα');
 
     $items = [
       [number_format($stats['total_paid'], 2, ',', '.') . '€', $this->t('Σύνολο πληρωμών')],
@@ -227,7 +242,7 @@ class PaymentForm extends FormBase {
       $id = (int) $payment->id;
       $form['history']['table'][$id]['month'] = ['#markup' => MemberManager::formatMonth($payment->month_covered)];
       $form['history']['table'][$id]['amount'] = ['#markup' => MemberManager::formatMoney($payment->amount) . '€'];
-      $form['history']['table'][$id]['date'] = ['#markup' => $payment->payment_date];
+      $form['history']['table'][$id]['date'] = ['#markup' => self::dmy($payment->payment_date)];
       $form['history']['table'][$id]['notes'] = ['#markup' => $payment->notes ? Html::escape($payment->notes) : ''];
       $form['history']['table'][$id]['remove'] = [
         '#type' => 'submit',
@@ -237,6 +252,13 @@ class PaymentForm extends FormBase {
         '#limit_validation_errors' => [['member_id']],
         '#validate' => [],
         '#submit' => ['::removePayment'],
+        '#attributes' => [
+          'class' => ['gm-remove'],
+          'onclick' => 'return confirm(' . json_encode((string) $this->t('Είστε σίγουρος ότι θέλετε να αφαιρέσετε την πληρωμή «@month — @amount€»;', [
+            '@month' => MemberManager::formatMonth($payment->month_covered),
+            '@amount' => MemberManager::formatMoney($payment->amount),
+          ]), JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT) . ');',
+        ],
       ];
     }
 
@@ -303,6 +325,14 @@ class PaymentForm extends FormBase {
     $this->memberManager->deletePayment($id, $memberId);
     $this->messenger()->addStatus($this->t('Η πληρωμή αφαιρέθηκε.'));
     $form_state->setRedirectUrl($this->paymentsUrl($memberId));
+  }
+
+  /**
+   * 2026-12-04 → 04/12/2026, as on the profile.
+   */
+  protected static function dmy(string $date): string {
+    $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', substr($date, 0, 10));
+    return $parsed ? $parsed->format('d/m/Y') : $date;
   }
 
   /**

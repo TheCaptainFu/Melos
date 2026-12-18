@@ -7,10 +7,27 @@ remember_scroll:
     - core/once
 
 admin:
-  version: 1.0.87
+  version: 1.0.97
   css:
     theme:
       css/admin.css: {}
+
+ui:
+  version: 2.14.5
+  css:
+    theme:
+      css/ui.css: {}
+  dependencies:
+    - gg_members/admin
+
+
+file_input:
+  version: 1.0.1
+  js:
+    js/file-input.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
 
 file_delete:
   version: 1.0.1
@@ -38,3 +55,15 @@ filter_autosubmit:
     - core/drupal
     - core/once
 
+
+messages:
+  version: 1.0.9
+  css:
+    theme:
+      css/messages.css: {}
+      css/header.css: {}
+  js:
+    js/messages.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

@@ -36,7 +36,11 @@ class MemberForm extends FormBase {
     }
 
     $form['#attributes']['class'][] = 'gg-members-admin';
+    $form['#attributes']['class'][] = 'gm';
+    $form['#attributes']['class'][] = 'gm-memberform';
     $form['#attached']['library'][] = 'gg_members/admin';
+    $form['#attached']['library'][] = 'gg_members/ui';
+    $form['#attached']['library'][] = 'gg_members/file_input';
     $form['#attached']['library'][] = 'gg_members/file_delete';
 
     $form['back'] = MemberManager::backLinks($member);
@@ -140,8 +144,46 @@ class MemberForm extends FormBase {
       ];
     }
     else {
-      $form['grades']['later'] = [
-        '#markup' => '<p class="gg-members-legend">' . $this->t('Ο βαθμός (GUP/DAN) προστίθεται αφού αποθηκευτεί το μέλος.') . '</p>',
+      // A new member: the grade (and its certificate) can be picked right
+      // away; it goes into the history once the member is saved. Later
+      // grades through "+ Προσθήκη", as for everyone.
+      $gups = array_filter(MemberManager::gradeOptions(), fn($g) => str_ends_with($g, 'Gup'));
+      $dans = array_filter(MemberManager::gradeOptions(), fn($g) => str_ends_with($g, 'Dan'));
+      $form['grades']['new_grade'] = [
+        '#type' => 'radios',
+        '#title' => $this->t('Βαθμός'),
+        '#title_display' => 'invisible',
+        '#options' => ['none' => $this->t('Χωρίς βαθμό')] + $gups + $dans,
+        '#default_value' => 'none',
+        '#attributes' => ['class' => ['gg-grade-picker']],
+        '#prefix' => '<div class="gg-grade-picker-wrap">',
+        '#suffix' => '</div>',
+      ];
+      $form['grades']['new_grade']['none']['#wrapper_attributes']['class'][] = 'is-none';
+      foreach (array_keys($dans) as $dan) {
+        $form['grades']['new_grade'][$dan]['#wrapper_attributes']['class'][] = 'is-dan';
+      }
+      // Two blocks with a small heading each, GUP and DAN, side by side
+      // where they fit.
+      $form['grades']['new_grade']['10 Gup']['#prefix'] = '<div class="gg-grade-picker__block"><div class="gg-grade-picker__group">GUP</div><div class="gg-grade-picker__grid">';
+      $form['grades']['new_grade']['1 Gup']['#suffix'] = '</div></div>';
+      $form['grades']['new_grade']['1 Dan']['#prefix'] = '<div class="gg-grade-picker__block"><div class="gg-grade-picker__group">DAN</div><div class="gg-grade-picker__grid">';
+      $form['grades']['new_grade']['9 Dan']['#suffix'] = '</div></div>';
+      // In a box: #states on a file field itself is ignored.
+      $form['grades']['new_grade_box'] = [
+        '#type' => 'container',
+        '#states' => ['invisible' => [':input[name="new_grade"]' => ['value' => 'none']]],
+      ];
+      $form['grades']['new_grade_box']['new_grade_file'] = [
+        '#type' => 'managed_file',
+        '#title' => $this->t('Αρχείο (δίπλωμα)'),
+        '#description' => $this->t('PDF, JPG ή PNG, έως 5 MB. Προαιρετικό.'),
+        '#upload_location' => 'private://gg_members/grades',
+        '#upload_validators' => [
+          'FileExtension' => ['extensions' => 'pdf jpg jpeg png'],
+          'FileSizeLimit' => ['fileLimit' => 5 * 1024 * 1024],
+        ],
+        '#after_build' => [[static::class, 'translateFileButtons']],
       ];
     }
 
@@ -299,10 +341,30 @@ class MemberForm extends FormBase {
       '#default_value' => $this->member->notes ?? '',
     ];
 
+    // Two columns, each card right under the one before (no gaps beside a
+    // short card): the person on the left, the club's side on the right.
+    // On narrow screens one column, in the same order.
+    $form['columns'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['gm-formcols']],
+      'person' => ['#type' => 'container', '#attributes' => ['class' => ['gm-formcol']]],
+      'club' => ['#type' => 'container', '#attributes' => ['class' => ['gm-formcol']]],
+    ];
+    foreach (['person' => ['personal', 'contact', 'guardian', 'notes'], 'club' => ['subscription', 'grades', 'medical']] as $column => $keys) {
+      foreach ($keys as $key) {
+        if (isset($form[$key])) {
+          $form['columns'][$column][$key] = $form[$key];
+          unset($form[$key]);
+        }
+      }
+    }
+
     $form['actions'] = ['#type' => 'actions'];
+    $form['actions']['#attributes']['class'][] = 'gm-savebar';
     $form['actions']['submit'] = [
       '#type' => 'submit',
       '#value' => $this->member ? $this->t('Αποθήκευση αλλαγών') : $this->t('Προσθήκη μέλους'),
+      '#button_type' => 'primary',
     ];
 
     return $form;
@@ -404,6 +466,12 @@ class MemberForm extends FormBase {
     else {
       $id = $this->memberManager->createMember($data);
       $this->messenger()->addStatus($this->t('Το μέλος προστέθηκε.'));
+      // The grade picked on the new member form, into the history.
+      $grade = (string) $form_state->getValue('new_grade');
+      if (in_array($grade, MemberManager::gradeOptions(), TRUE)) {
+        $gradeFids = array_filter((array) $form_state->getValue('new_grade_file'));
+        $this->memberManager->addGrade((int) $id, $grade, date('Y-m-d'), $gradeFids ? (int) reset($gradeFids) : NULL);
+      }
     }
     // For submit handlers other modules add after this one (e.g. the
     // attendance card's "send by email").

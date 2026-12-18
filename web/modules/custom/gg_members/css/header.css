@@ -1,0 +1,223 @@
+/**
+ * @file
+ * The top of the module's pages (title + tabs): white like the cards,
+ * a thin line below, the tabs as rounded buttons with the current one blue.
+ * Only on the module's pages (body.gm-section).
+ */
+
+body.gm-section .content-header {
+  padding-top: 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid #d9dee5;
+}
+
+body.gm-section .content-header .page-title {
+  margin-bottom: 1rem;
+  font-size: 1.75rem;
+  letter-spacing: -.01em;
+  color: #101828;
+}
+
+@media screen and (min-width: 48em) {
+  body.gm-section .content-header .is-horizontal .tabs--primary {
+    gap: 6px;
+    padding-bottom: 14px;
+  }
+
+  body.gm-section .content-header .is-horizontal .tabs--primary .tabs__link,
+  body.gm-section .content-header .is-horizontal .tabs--primary .tabs__link:focus {
+    min-height: 0;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: .95rem;
+    font-weight: 600;
+    color: #475467;
+  }
+
+  body.gm-section .content-header .is-horizontal .tabs--primary .tabs__link:hover {
+    background: #f2f4f7;
+    color: #101828;
+  }
+
+  body.gm-section .content-header .is-horizontal .tabs--primary .tabs__link.is-active {
+    background: #eff4ff;
+    color: #1d4ed8;
+  }
+
+  /* No underline under the current tab. */
+  body.gm-section .content-header .is-horizontal .tabs--primary .tabs__link.is-active::before {
+    content: none;
+  }
+
+  /* No green focus ring after a click; a blue one only from the keyboard. */
+  body.gm-section .is-horizontal .tabs__link:focus {
+    border: none;
+    box-shadow: none;
+    outline: none;
+  }
+
+  body.gm-section .is-horizontal .tabs__link:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  body.gm-section .is-horizontal .tabs__link {
+    line-height: 1.4;
+    transition: background-color .15s, color .15s;
+  }
+
+  /* The sub-tabs (e.g. Παρουσίες · Μήνας · Κάρτες QR): one switch, a
+     grey track with the current choice as a white button on it. */
+  body.gm-section .is-horizontal .tabs--secondary {
+    display: inline-flex;
+    width: auto;
+    gap: 2px;
+    margin: 20px 0 4px;
+    padding: 4px;
+    overflow: visible;
+    border-radius: 12px;
+    background: #f2f4f7;
+    border: 1px solid #e4e7ec;
+  }
+
+  body.gm-section .is-horizontal .tabs--secondary::after {
+    content: none;
+  }
+
+  body.gm-section .is-horizontal .tabs--secondary .tabs__link,
+  body.gm-section .is-horizontal .tabs--secondary .tabs__link:focus {
+    min-height: 0;
+    padding: 7px 16px;
+    border-radius: 9px;
+    font-size: .875rem;
+    font-weight: 600;
+    color: #667085;
+  }
+
+  body.gm-section .is-horizontal .tabs--secondary .tabs__link:hover {
+    background: transparent;
+    color: #101828;
+  }
+
+  body.gm-section .is-horizontal .tabs--secondary .tabs__link.is-active {
+    background: #fff;
+    color: #101828;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .1), 0 1px 3px rgba(16, 24, 40, .06);
+  }
+
+  body.gm-section .is-horizontal .tabs--secondary .tabs__link.is-active::before {
+    content: none;
+  }
+}
+
+/* «Μόνο πρόγραμμα»: the club's logo and name at the top, tabs under it. */
+.gm-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.gm-brand__logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.gm-brand__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.gm-brand__name {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #101828;
+}
+
+/* A page inside a section: its title over the content. */
+.gm-page-heading {
+  margin: 0 0 18px 6px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #101828;
+}
+
+@media (max-width: 600px) {
+  .gm-brand__logo,
+  .gm-brand__mark {
+    width: 40px;
+    height: 40px;
+  }
+
+  .gm-brand__name {
+    font-size: 1.3rem;
+  }
+}
+
+/* Buttons on the pages not yet in the redesign's own markup (Έξοδα,
+   Παρουσιολόγιο, deleting a member): the same blue and white buttons. */
+body.gm-section .region-content .button:not(.gm .button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  background: #fff;
+  color: #344054;
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
+}
+
+body.gm-section .region-content .button:not(.gm .button):hover {
+  background: #f9fafb;
+  color: #101828;
+}
+
+body.gm-section .region-content .button.button--primary:not(.gm .button) {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+body.gm-section .region-content .button.button--primary:not(.gm .button):hover {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #fff;
+}
+
+/* Removing: red. */
+body.gm-section .region-content .button.gg-members-expense-delete:not(.gm .button) {
+  min-height: 32px;
+  padding: 0 12px;
+  border-color: #fecdca;
+  color: #b42318;
+  font-size: .8rem;
+}
+
+body.gm-section .region-content .button.gg-members-expense-delete:not(.gm .button):hover {
+  background: #fef3f2;
+}
+
+body.gm-section #gg-members-delete-member-form .button.button--primary {
+  border-color: #d92d20;
+  background: #d92d20;
+}
+
+body.gm-section #gg-members-delete-member-form .button.button--primary:hover {
+  border-color: #b42318;
+  background: #b42318;
+}
