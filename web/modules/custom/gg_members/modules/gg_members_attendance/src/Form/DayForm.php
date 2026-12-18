@@ -45,6 +45,9 @@ class DayForm extends FormBase {
     $form['#attributes']['class'][] = 'gg-members-admin';
     $form['#attributes']['class'][] = 'gg-attendance-day';
     $form['#attributes']['lang'] = 'el';
+    // The "came without a card" box looks like the other forms' cards.
+    $form['#attributes']['class'][] = 'gm-memberform';
+    $form['#attached']['library'][] = 'gg_members/ui';
     $form['#attached']['library'][] = 'gg_members/admin';
     $form['#attached']['library'][] = 'gg_members_attendance/admin';
     $form['#attached']['library'][] = 'gg_members_attendance/member-search';
@@ -62,12 +65,14 @@ class DayForm extends FormBase {
       }
     }
     $form['add'] = [
-      '#type' => 'container',
-      '#attributes' => ['class' => ['gg-members-card', 'gg-attendance-day__add']],
+      '#type' => 'fieldset',
+      '#title' => $this->t('Ήρθε χωρίς κάρτα;'),
+      '#attributes' => ['class' => ['gm', 'gg-members-fieldset', 'gg-attendance-day__add']],
     ];
     $form['add']['member'] = [
       '#type' => 'select',
-      '#title' => $this->t('Ήρθε χωρίς κάρτα;'),
+      '#title' => $this->t('Μέλος'),
+      '#title_display' => 'invisible',
       '#options' => $options,
       '#empty_option' => $this->t('- Επιλέξτε μέλος -'),
       // A search box instead of a long list (js/member-search.js).
@@ -79,6 +84,7 @@ class DayForm extends FormBase {
     $form['add']['submit'] = [
       '#type' => 'submit',
       '#value' => $this->t('Προσθήκη'),
+      '#button_type' => 'primary',
     ];
 
     $form['list'] = [

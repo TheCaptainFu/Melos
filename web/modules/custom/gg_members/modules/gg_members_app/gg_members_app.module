@@ -156,7 +156,8 @@ function gg_members_app_preprocess_page(array &$variables) {
   // On the program's pages the top shows the club (see page_title below):
   // a page inside a section (a member, their payments, …) gets its own
   // title over the content instead.
-  if (gg_members_app_is_program_page() && !gg_members_app_is_section_page()) {
+  // (Not on a member's profile: its card already shows the name.)
+  if (gg_members_app_is_program_page() && !gg_members_app_is_section_page() && \Drupal::routeMatch()->getRouteName() !== 'gg_members.member_view') {
     $request = \Drupal::request();
     $route = \Drupal::routeMatch()->getRouteObject();
     $title = $route ? \Drupal::service('title_resolver')->getTitle($request, $route) : NULL;
@@ -444,4 +445,29 @@ function gg_members_app_settings_submit(array &$form, FormStateInterface $form_s
     $usage->add($file, 'gg_members_app', 'config', 1);
   }
   $config->set('logo', $new)->save();
+}
+
+/**
+ * Implements hook_page_attachments_alter().
+ *
+ * The club's logo as the browser tab's icon (favicon), on every page, the
+ * login included. No logo uploaded: the site's own icon stays.
+ */
+function gg_members_app_page_attachments_alter(array &$attachments) {
+  $logo = gg_members_app_logo_url();
+  $attachments['#cache']['tags'][] = 'config:gg_members_app.settings';
+  if (!$logo) {
+    return;
+  }
+  foreach ($attachments['#attached']['html_head_link'] ?? [] as $i => $link) {
+    $rel = strtolower((string) ($link[0]['rel'] ?? ''));
+    if (in_array($rel, ['icon', 'shortcut icon', 'apple-touch-icon'], TRUE)) {
+      unset($attachments['#attached']['html_head_link'][$i]);
+    }
+  }
+  $path = strtolower((string) parse_url($logo, PHP_URL_PATH));
+  $types = ['svg' => 'image/svg+xml', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'webp' => 'image/webp'];
+  $type = $types[pathinfo($path, PATHINFO_EXTENSION)] ?? NULL;
+  $attachments['#attached']['html_head_link'][] = [['rel' => 'icon', 'href' => $logo] + ($type ? ['type' => $type] : []), TRUE];
+  $attachments['#attached']['html_head_link'][] = [['rel' => 'apple-touch-icon', 'href' => $logo], TRUE];
 }

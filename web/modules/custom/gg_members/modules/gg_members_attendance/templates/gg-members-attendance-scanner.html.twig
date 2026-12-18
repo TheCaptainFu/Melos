@@ -22,6 +22,7 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0f172a">
   <title>{{ 'Σκανάρισμα'|t }} — {{ club }}</title>
+  {% if logo %}<link rel="icon" href="{{ logo }}"><link rel="apple-touch-icon" href="{{ logo }}">{% endif %}
   {% include '@gg_members_attendance/gg-members-attendance-door.css.twig' %}
   <style>
     .camera { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }

@@ -20,6 +20,7 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0b1120">
   <title>{{ 'Είσοδος'|t }} — {{ club }}</title>
+  {% if logo %}<link rel="icon" href="{{ logo }}"><link rel="apple-touch-icon" href="{{ logo }}">{% endif %}
   {% include '@gg_members_attendance/gg-members-attendance-door.css.twig' %}
   <style>
     .door { min-height: 100%; display: flex; justify-content: center; padding: max(32px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }

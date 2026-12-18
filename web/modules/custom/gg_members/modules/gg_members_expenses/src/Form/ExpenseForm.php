@@ -45,6 +45,9 @@ class ExpenseForm extends FormBase {
     $form['#attributes']['class'][] = 'gg-members-expenses';
     $form['#attributes']['lang'] = 'el';
     $form['#attached']['library'][] = 'gg_members/admin';
+    // The new/edit box looks like the member form's cards.
+    $form['#attributes']['class'][] = 'gm-memberform';
+    $form['#attached']['library'][] = 'gg_members/ui';
     $form['#cache']['max-age'] = 0;
 
     $form['month'] = ['#type' => 'value', '#value' => $month];
@@ -68,7 +71,7 @@ class ExpenseForm extends FormBase {
     $form['entry'] = [
       '#type' => 'fieldset',
       '#title' => $editing ? $this->t('Επεξεργασία εξόδου') : $this->t('Νέο έξοδο'),
-      '#attributes' => ['class' => ['gg-members-fieldset', 'gg-members-expense-entry']],
+      '#attributes' => ['class' => ['gm', 'gg-members-fieldset', 'gg-members-expense-entry']],
     ];
     $form['entry']['expense_date'] = [
       '#type' => 'date',
@@ -98,7 +101,7 @@ class ExpenseForm extends FormBase {
       '#placeholder' => $this->t('π.χ. Ενοίκιο γηπέδου Οκτωβρίου'),
       '#default_value' => $editing->description ?? '',
     ];
-    $form['entry']['actions'] = ['#type' => 'actions'];
+    $form['entry']['actions'] = ['#type' => 'actions', '#attributes' => ['class' => ['gm-savebar']]];
     $form['entry']['actions']['submit'] = [
       '#type' => 'submit',
       '#value' => $editing ? $this->t('Αποθήκευση αλλαγών') : $this->t('Προσθήκη εξόδου'),

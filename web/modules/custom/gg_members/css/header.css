@@ -221,3 +221,144 @@ body.gm-section #gg-members-delete-member-form .button.button--primary:hover {
   border-color: #b42318;
   background: #b42318;
 }
+
+/* No green focus ring left behind after a click, anywhere on the module's
+   pages (links and buttons); a blue one only from the keyboard. */
+body.gm-section a:focus:not(:focus-visible),
+body.gm-section .button:focus:not(:focus-visible),
+body.gm-section button:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+body.gm-section a:focus-visible,
+body.gm-section .button:focus-visible,
+body.gm-section button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------------
+   Card headers, one look on every page: a big title (and its line of help)
+   at the top of the card, a line under it, and a blue bar on the card's
+   left edge beside the title. Μέλη, πληρωμές, φόρμα μέλους, Έξοδα,
+   Παρουσίες, Ρυθμίσεις, Στατιστικά.
+   ------------------------------------------------------------------------ */
+body.gm-section .gm-memberform fieldset.gg-members-fieldset > legend .fieldset__label,
+body.gm-section .gm-payform fieldset.gg-members-fieldset > legend .fieldset__label,
+body.gm-section .gm-settingsform .gg-members-settings-section__header,
+body.gm-section section > .gg-members-section-header,
+body.gm-section .gm-list__head,
+body.gm-section .gm-memberform .js-form-item-notes .form-item__label,
+body.gm-section .gg-members-expense-categories > h2,
+body.gm-section .gg-members-expense-list > h2 {
+  position: relative;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #eaecf0;
+}
+
+body.gm-section .gm-memberform fieldset.gg-members-fieldset > legend .fieldset__label,
+body.gm-section .gm-payform fieldset.gg-members-fieldset > legend .fieldset__label,
+body.gm-section .gm-settingsform .gg-members-settings-section__header h2,
+body.gm-section section > .gg-members-section-header h2,
+body.gm-section .gm .gm-list__title,
+body.gm-section .gm-memberform .js-form-item-notes .form-item__label,
+body.gm-section .gg-members-expense-categories > h2,
+body.gm-section .gg-members-expense-list > h2 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  color: #101828;
+}
+
+body.gm-section .gm-settingsform .gg-members-settings-section__header h2,
+body.gm-section section > .gg-members-section-header h2 {
+  margin: 0 0 4px;
+}
+
+body.gm-section .gm-settingsform .gg-members-settings-section__header p,
+body.gm-section section > .gg-members-section-header p {
+  font-size: .92rem;
+}
+
+body.gm-section .gm-memberform fieldset.gg-members-fieldset > legend .fieldset__label::before,
+body.gm-section .gm-payform fieldset.gg-members-fieldset > legend .fieldset__label::before,
+body.gm-section .gm-settingsform .gg-members-settings-section__header::before,
+body.gm-section section > .gg-members-section-header::before,
+body.gm-section .gm-list__head::before,
+body.gm-section .gm-memberform .js-form-item-notes .form-item__label::before,
+body.gm-section .gg-members-expense-categories > h2::before,
+body.gm-section .gg-members-expense-list > h2::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  left: -1px;
+  width: 4px;
+  height: 28px;
+  border-radius: 0 4px 4px 0;
+  background: #2563eb;
+}
+
+/* Έξοδα: the two cards get the same header as the rest. */
+body.gm-section .gg-members-expense-categories,
+body.gm-section .gg-members-expense-list {
+  padding: 0 24px 22px;
+}
+
+body.gm-section .gg-members-expense-categories > h2,
+body.gm-section .gg-members-expense-list > h2 {
+  margin: 0 -24px 20px;
+}
+
+@media (max-width: 600px) {
+  body.gm-section .gm-memberform fieldset.gg-members-fieldset > legend .fieldset__label,
+  body.gm-section .gm-payform fieldset.gg-members-fieldset > legend .fieldset__label,
+  body.gm-section .gm-settingsform .gg-members-settings-section__header,
+  body.gm-section section > .gg-members-section-header,
+  body.gm-section .gm-list__head,
+  body.gm-section .gm-memberform .js-form-item-notes .form-item__label,
+  body.gm-section .gg-members-expense-categories > h2,
+  body.gm-section .gg-members-expense-list > h2 {
+    padding: 16px 16px 12px;
+  }
+
+  body.gm-section .gm-memberform fieldset.gg-members-fieldset > legend .fieldset__label,
+  body.gm-section .gm-payform fieldset.gg-members-fieldset > legend .fieldset__label,
+  body.gm-section .gm-settingsform .gg-members-settings-section__header h2,
+  body.gm-section section > .gg-members-section-header h2,
+  body.gm-section .gm .gm-list__title,
+  body.gm-section .gm-memberform .js-form-item-notes .form-item__label,
+  body.gm-section .gg-members-expense-categories > h2,
+  body.gm-section .gg-members-expense-list > h2 {
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  body.gm-section .gm-memberform fieldset.gg-members-fieldset > legend .fieldset__label::before,
+  body.gm-section .gm-payform fieldset.gg-members-fieldset > legend .fieldset__label::before,
+  body.gm-section .gm-settingsform .gg-members-settings-section__header::before,
+  body.gm-section section > .gg-members-section-header::before,
+  body.gm-section .gm-list__head::before,
+  body.gm-section .gm-memberform .js-form-item-notes .form-item__label::before,
+  body.gm-section .gg-members-expense-categories > h2::before,
+  body.gm-section .gg-members-expense-list > h2::before {
+    top: 16px;
+    height: 26px;
+  }
+
+  body.gm-section .gg-members-expense-categories,
+  body.gm-section .gg-members-expense-list {
+    padding: 0 16px 16px;
+  }
+
+  body.gm-section .gg-members-expense-categories > h2,
+  body.gm-section .gg-members-expense-list > h2 {
+    margin: 0 -16px 16px;
+  }
+}
+
+body.gm-section .gm-memberform .js-form-item-notes .form-item__label {
+  margin: -18px -22px 18px;
+}

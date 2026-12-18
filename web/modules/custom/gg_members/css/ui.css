@@ -2314,3 +2314,94 @@ div.gm-kpi .gm-kpi__hint {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* "Excel": green, like the spreadsheet it gives. */
+.gm .gm-btn.gm-btn--excel {
+  border-color: #16a34a;
+  background: #16a34a;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(22, 163, 74, .25);
+}
+
+.gm .gm-btn.gm-btn--excel:hover {
+  border-color: #15803d;
+  background: #15803d;
+  color: #fff;
+}
+
+/* Έξοδα: the new/edit box's four fields on one line. */
+@media (min-width: 900px) {
+  .gm-memberform fieldset.gg-members-expense-entry > .fieldset__wrapper {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, 2fr);
+  }
+}
+
+/* Παρουσίες: "Ήρθε χωρίς κάρτα;" as a card like the others, the search
+   and its button on one line. */
+.gm-memberform fieldset.gg-attendance-day__add {
+  display: block;
+  margin: 16px 0;
+  padding: 0;
+}
+
+.gm-memberform fieldset.gg-attendance-day__add > .fieldset__wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 22px;
+}
+
+.gm-memberform fieldset.gg-attendance-day__add .form-item {
+  flex: 1 1 280px;
+  max-width: 520px;
+  margin: 0;
+}
+
+.gm-memberform fieldset.gg-attendance-day__add .gg-member-search {
+  max-width: none;
+}
+
+.gm-memberform fieldset.gg-attendance-day__add .gg-member-search input.gg-member-search__input {
+  min-height: 44px;
+  border: 1px solid #cdd3db;
+  border-radius: 10px;
+  background-color: #f9fafb;
+  font-size: 1rem;
+}
+
+.gm-memberform fieldset.gg-attendance-day__add .gg-member-search input.gg-member-search__input:hover {
+  border-color: #98a2b3;
+}
+
+.gm-memberform fieldset.gg-attendance-day__add .gg-member-search input.gg-member-search__input:focus {
+  background-color: #fff;
+  border-color: #84adff;
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, .14);
+}
+
+.gm-memberform fieldset.gg-attendance-day__add .button.button--primary {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 22px;
+  border: 1px solid #2563eb;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, .22);
+}
+
+.gm-memberform fieldset.gg-attendance-day__add .button.button--primary:hover {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+}
+
+/* Παρουσίες: "nobody yet" with room around it. */
+.gm-memberform .gg-attendance-day__list > .gg-members-legend {
+  margin: 0;
+  padding: 28px 0;
+  text-align: center;
+  color: #667085;
+}

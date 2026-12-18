@@ -1590,38 +1590,60 @@ a.gg-members-badge--owes:hover {
   margin-bottom: 18px;
 }
 
+/* ◀ Δεκέμβριος 2026 ▶: the arrows drawn as chevrons, no borders (the ‹ ›
+   characters stay in the markup, hidden). */
 .gg-members-month-nav__arrow {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
   width: 36px;
   height: 36px;
-  border: 1px solid #d1d5db;
-  border-radius: 50%;
-  background: #fff;
-  font-size: 1.3rem;
-  line-height: 1;
-  color: #374151;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 0;
+  color: #344054;
   text-decoration: none;
+  transition: background-color .15s, color .15s;
+}
+
+.gg-members-month-nav__arrow::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 6-6 6 6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 6-6 6 6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* The left one, then the right one (after the month), pointing right. */
+.gg-members-month-nav__label + .gg-members-month-nav__arrow::before {
+  transform: scaleX(-1);
 }
 
 a.gg-members-month-nav__arrow:hover,
 a.gg-members-month-nav__arrow:focus-visible {
-  border-color: #60a5fa;
-  background: #f0f7ff;
+  background: #eff4ff;
   color: #1d4ed8;
 }
 
 .gg-members-month-nav__arrow.is-disabled {
-  opacity: 0.35;
+  color: #d0d5dd;
+  background: transparent;
+  opacity: 1;
 }
 
 .gg-members-month-nav__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 170px;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 700;
   text-align: center;
-  color: #111827;
+  color: #101828;
 }
 
 .gg-members-month-nav__today {
@@ -1894,7 +1916,8 @@ a.gg-members-month-nav__arrow:focus-visible {
 
 .gg-members-settings-section__header h2 {
   margin: 0 0 4px;
-  font-size: 1.15rem;
+  font-size: 1.45rem;
+  line-height: 30px;
   font-weight: 700;
   color: #111827;
 }
@@ -2522,4 +2545,47 @@ a.gg-members-month-nav__arrow:focus-visible {
     font-size: .8rem;
     white-space: nowrap;
   }
+}
+
+/* Στατιστικά: each section is one card with its title as the header, like
+   the forms' cards everywhere else; what's inside goes flat (no card in a
+   card). */
+section:has(> .gg-members-section-header) {
+  margin: 20px 0 0;
+  padding: 0 22px 22px;
+  border: 1px solid #d9dee5;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+}
+
+section:has(> .gg-members-section-header) > .gg-members-section-header {
+  position: relative;
+  margin: 0 -22px 20px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #eaecf0;
+}
+
+/* Inside: small cards become soft grey tiles; a chart or a table just sits
+   in the section's card. */
+section:has(> .gg-members-section-header) .gg-members-card,
+section:has(> .gg-members-section-header) .gg-members-stat {
+  border-color: transparent;
+  background-color: #f9fafb;
+  box-shadow: none;
+}
+
+section:has(> .gg-members-section-header) .gg-members-monthly__card,
+section:has(> .gg-members-section-header) .gg-members-people-table,
+section:has(> .gg-members-section-header) .gg-members-split__card {
+  padding-left: 0;
+  padding-right: 0;
+  background-color: transparent;
+}
+
+/* The month/day title sits level with its arrows (on the attendance pages
+   it's a heading, with a heading's own margins). */
+.gg-members-month-nav .gg-members-month-nav__label {
+  margin: 0;
+  line-height: 1.2;
 }
